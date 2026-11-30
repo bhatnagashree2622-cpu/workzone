@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Salary Bill - WORKZONE{% endblock %}
+{% block nav_title %}Salary Bill{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-file-earmark-text me-2 text-blue"></i>Salary Bill</h2>
+        <p class="text-muted m-0">{{ bill.bill_number }} &bull; {{ (bill.employees and bill.employees.full_name) or '-' }}</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('salary.bill_history') }}" class="btn btn-outline-secondary">Back</a>
+        <form method="POST" action="{{ url_for('salary.generate_pdf', bill_id=bill.id) }}" style="display:inline;">
+            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-file-earmark-pdf me-1"></i>Generate PDF</button>
+        </form>
+        {% if pdf_url %}<a href="{{ pdf_url }}" class="btn btn-outline-primary" target="_blank"><i class="bi bi-download me-1"></i>Download PDF</a>{% endif %}
+        <a href="{{ url_for('salary.view', bill_id=bill.id) }}" class="btn btn-outline-primary" onclick="window.print();return false;"><i class="bi bi-printer me-1"></i>Print</a>
+    </div>
+</div>
+
+<!-- Premium Bill Preview -->
+<div class="card shadow" style="border: 2px solid var(--wz-navy);">
+    <div class="card-body p-4">
+        <!-- Bill Header -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="d-flex align-items-center">
+                    {% if logo_url %}<img src="{{ logo_url }}" width="48" height="48" class="me-2 rounded">{% endif %}
+                    <div>
+                        <div class="fw-bold text-navy fs-4">WORKZONE</div>
+                        <div class="text-muted small">Smart Workforce. Better Management.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 text-end">
+                <div class="fw-bold text-navy">Salary Bill</div>
+                <div class="text-navy fw-semibold fs-5">{{ bill.bill_number }}</div>
+                <p class="text-muted small m-0">Bill Date: {{ bill.generated_at[:10] if bill.generated_at else '-' }}</p>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <h6 class="text-navy fw-semibold">Bill To</h6>
+                <p class="mb-1">{{ (bill.employees and bill.employees.full_name) or '-' }}</p>
+                <p class="text-muted small m-0">Employee ID: {{ (bill.employees and bill.employees.employee_id) or '-' }}</p>
+            </div>
+            <div class="col-md-6">
+                <h6 class="text-navy fw-semibold">Salary Period</h6>
+                <p class="mb-1">{{ bill.start_date }} to {{ bill.end_date }}</p>
+                <p class="text-muted small m-0">Type: {{ bill.salary_type }}</p>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-borderless align-middle">
+                <tbody>
+                    <tr><td class="fw-semibold">Working Hours</td><td class="text-end">{{ bill.total_hours }}</td></tr>
+                    <tr><td class="fw-semibold">Working Days</td><td class="text-end">{{ bill.total_days }}</td></tr>
+                    {% if bill.hourly_rate %}<tr><td class="fw-semibold">Hourly Rate</td><td class="text-end">₹{{ bill.hourly_rate }}</td></tr>{% endif %}
+                    {% if bill.daily_rate %}<tr><td class="fw-semibold">Daily Rate</td><td class="text-end">₹{{ bill.daily_rate }}</td></tr>{% endif %}
+                    <tr class="fw-semibold"><td>Computed Amount</td><td class="text-end">₹{{ "%.2f"|format(bill.computed_amount or 0) }}</td></tr>
+                    <tr><td>Basic Amount</td><td class="text-end">₹{{ "%.2f"|format(bill.basic_amount or 0) }}</td></tr>
+                    <tr><td>Overtime</td><td class="text-end">₹{{ "%.2f"|format(bill.overtime or 0) }}</td></tr>
+                    <tr><td>Allowances</td><td class="text-end">₹{{ "%.2f"|format(bill.allowances or 0) }}</td></tr>
+                    <tr><td>Bonus</td><td class="text-end">₹{{ "%.2f"|format(bill.bonus or 0) }}</td></tr>
+                    <tr><td>Deductions</td><td class="text-end">- ₹{{ "%.2f"|format(bill.deductions or 0) }}</td></tr>
+                    <tr><td>Advance Payment</td><td class="text-end">- ₹{{ "%.2f"|format(bill.advance_payment or 0) }}</td></tr>
+                    <tr><td>Previous Balance</td><td class="text-end">₹{{ "%.2f"|format(bill.previous_balance or 0) }}</td></tr>
+                    <tr class="table-primary fw-bold"><td>Final Payable Amount</td><td class="text-end">₹{{ "%.2f"|format(bill.final_amount or 0) }}</td></tr>
+                    <tr><td>Payment Status</td><td class="text-end"><span class="badge bg-{% if bill.payment_status=='paid' %}success{% else %}warning{% endif %}">{{ bill.payment_status }}</span></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        {% if bill.remarks %}<p class="text-muted small mt-3"><strong>Remarks:</strong> {{ bill.remarks }}</p>{% endif %}
+
+        <div class="mt-5 d-flex justify-content-between">
+            <div>
+                <div class="text-muted small">Authorized Signature</div>
+                <div class="border-top w-50 mt-2"></div>
+            </div>
+            <div class="text-end">
+                <div class="text-muted small">Generated by Admin</div>
+                <div class="border-top w-50 mt-2"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Record Payment -->
+<div class="card mt-4">
+    <div class="card-header">Record Payment</div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('salary.record_payment', bill_id=bill.id) }}">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Amount (₹)</label>
+                    <input type="number" name="amount" class="form-control" step="0.01" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Payment Date</label>
+                    <input type="date" name="payment_date" class="form-control" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Method</label>
+                    <select name="method" class="form-select">
+                        <option value="Bank Transfer">Bank Transfer</option>
+                        <option value="Cheque">Cheque</option>
+                        <option value="Cash">Cash</option>
+                        <option value="UPI">UPI</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Reference</label>
+                    <input type="text" name="reference" class="form-control">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-success mt-2">Record Payment</button>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

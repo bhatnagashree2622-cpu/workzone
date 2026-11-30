@@ -1,0 +1,29 @@
+[
+  {
+    "id": "4c3db8e7-6fa4-4c19-8aba-2ee0b80c7085",
+    "company_id": null,
+    "employee_id": "EMP503DE8B0",
+    "full_name": "Ram",
+    "date_of_birth": "2002-06-10",
+    "gender": null,
+    "mobile_number": "07676239306",
+    "alternate_phone": null,
+    "email": "nagashreebhat242903@gmail.com",
+    "address": "Yellapura",
+    "city": "yellapur",
+    "state": "uttarakannada",
+    "pin_code": "581359",
+    "joining_date": "2026-08-01",
+    "department": "painting",
+    "designation": "paint",
+    "employee_type": "Full-time",
+    "assigned_supervisor": null,
+    "employment_status": "active",
+    "emergency_contact": null,
+    "emergency_phone": null,
+    "photo_path": null,
+    "remarks": null,
+    "created_at": "2026-11-10T12:58:30.929843+00:00",
+    "updated_at": "2026-11-10T12:58:30.929843+00:00"
+  }
+]

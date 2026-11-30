@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Add Supervisor - WORKZONE{% endblock %}
+{% block nav_title %}Add Supervisor{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-person-plus me-2 text-blue"></i>Add Supervisor</h2>
+        <p class="text-muted m-0">Register a new field supervisor and create their Supervisor App login.</p>
+    </div>
+    <a href="{{ url_for('supervisors.supervisors_list') }}" class="btn btn-outline-secondary">Back</a>
+</div>
+
+<form method="POST" action="{{ url_for('supervisors.add') }}" id="addSupervisorForm">
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">Supervisor Details</div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6"><label class="form-label">Supervisor ID</label><input type="text" name="supervisor_id" class="form-control" value="{{ form.get('supervisor_id') or '' }}" placeholder="Auto-generated if blank"></div>
+                    <div class="col-md-6"><label class="form-label">Full Name <span class="text-danger">*</span></label><input type="text" name="full_name" class="form-control" value="{{ form.get('full_name') or '' }}" required></div>
+                    <div class="col-md-6"><label class="form-label">Email <span class="text-danger">*</span></label><input type="email" name="email" class="form-control" value="{{ form.get('email') or '' }}" required></div>
+                    <div class="col-md-6"><label class="form-label">Mobile <span class="text-danger">*</span></label><input type="tel" name="mobile" class="form-control" value="{{ form.get('mobile') or '' }}" required></div>
+                    <div class="col-md-6"><label class="form-label">Designation</label><input type="text" name="designation" class="form-control" value="{{ form.get('designation') or '' }}"></div>
+                    <div class="col-md-6"><label class="form-label">Department</label><input type="text" name="department" class="form-control" value="{{ form.get('department') or '' }}"></div>
+                    <div class="col-12"><label class="form-label">Assigned Locations</label><textarea name="assigned_locations" class="form-control" rows="2">{{ form.get('assigned_locations') or '' }}</textarea></div>
+                    <div class="col-md-6"><label class="form-label">Account Status</label><select name="account_status" class="form-select"><option value="active" {% if form.get('account_status','active')=='active' %}selected{% endif %}>Active</option><option value="inactive" {% if form.get('account_status')=='inactive' %}selected{% endif %}>Inactive</option></select></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-shield-lock me-1"></i>Login Credentials (Supervisor App)</div>
+            <div class="card-body">
+                <div class="alert alert-info small py-2">
+                    <i class="bi bi-info-circle me-1"></i>
+                    A real authentication account is created for these credentials.
+                    The supervisor signs in to the Supervisor App with this login email and password.
+                    Passwords are hashed by Supabase Auth &mdash; never stored in plain text.
+                </div>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">Login Email <span class="text-danger">*</span></label>
+                        <input type="email" name="login_email" class="form-control" value="{{ form.get('login_email') or '' }}" placeholder="Defaults to the email above if left blank" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Password <span class="text-danger">*</span></label>
+                        <input type="password" name="password" class="form-control" minlength="8" autocomplete="new-password" required>
+                        <div class="form-text">Minimum 8 characters.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Confirm Password <span class="text-danger">*</span></label>
+                        <input type="password" name="confirm_password" class="form-control" minlength="8" autocomplete="new-password" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary mt-3"><i class="bi bi-person-plus me-1"></i>Create Supervisor &amp; Login</button>
+                <a href="{{ url_for('supervisors.supervisors_list') }}" class="btn btn-outline-secondary mt-3">Cancel</a>
+            </div>
+        </div>
+    </div>
+</div>
+</form>
+
+<script>
+document.getElementById('addSupervisorForm').addEventListener('submit', function (e) {
+    var pwd = this.querySelector('[name="password"]').value;
+    var confirm = this.querySelector('[name="confirm_password"]').value;
+    if (pwd && pwd.length < 8) {
+        e.preventDefault();
+        alert('Password must be at least 8 characters.');
+        return false;
+    }
+    if (pwd !== confirm) {
+        e.preventDefault();
+        alert('Password and Confirm Password do not match.');
+        return false;
+    }
+    return true;
+});
+</script>
+
+{% endblock %}

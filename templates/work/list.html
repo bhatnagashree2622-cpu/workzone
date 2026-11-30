@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Work Assignments - WORKZONE{% endblock %}
+{% block nav_title %}Work Management{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-box me-2 text-blue"></i>Work Assignments</h2>
+        <p class="text-muted m-0">Create, view and manage all work assignments.</p>
+    </div>
+    <a href="{{ url_for('work.add') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Assign New Work</a>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Search</label>
+                <input type="text" name="search" class="form-control" placeholder="Work name, location..." value="{{ search }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-select">
+                    <option value="">All</option>
+                    <option value="draft" {% if status=='draft' %}selected{% endif %}>Draft</option>
+                    <option value="assigned" {% if status=='assigned' %}selected{% endif %}>Assigned</option>
+                    <option value="accepted" {% if status=='accepted' %}selected{% endif %}>Accepted</option>
+                    <option value="in_progress" {% if status=='in_progress' %}selected{% endif %}>In Progress</option>
+                    <option value="completed" {% if status=='completed' %}selected{% endif %}>Completed</option>
+                    <option value="cancelled" {% if status=='cancelled' %}selected{% endif %}>Cancelled</option>
+                    <option value="rejected" {% if status=='rejected' %}selected{% endif %}>Rejected</option>
+                    <option value="on_hold" {% if status=='on_hold' %}selected{% endif %}>On Hold</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Supervisor</label>
+                <select name="supervisor" class="form-select">
+                    <option value="">All</option>
+                    {% for s in supervisors %}
+                    <option value="{{ s.id }}" {% if supervisor|string == s.id|string %}selected{% endif %}>{{ s.full_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3 d-grid">
+                <button class="btn btn-primary w-100">Filter</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Work ID</th><th>Work Name</th><th>Category</th><th>Location</th><th>Date</th><th>Supervisor</th><th>Priority</th><th>Status</th><th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for w in works %}
+                <tr>
+                    <td><code class="text-navy">{{ w.work_id }}</code></td>
+                    <td>{{ w.work_name }}</td>
+                    <td>{{ w.work_category or '-' }}</td>
+                    <td>{{ w.work_location }}</td>
+                    <td>{{ w.work_date[:10] if w.work_date else '-' }}</td>
+                    <td>{{ (w.supervisors and w.supervisors.full_name) or '-' }}</td>
+                    <td><span class="badge bg-secondary">{{ w.priority }}</span></td>
+                    <td><span class="badge bg-{% if w.status=='completed' %}success{% elif w.status=='in_progress' %}primary{% elif w.status=='accepted' %}info{% elif w.status=='rejected' or w.status=='cancelled' %}danger{% else %}warning{% endif %}">{{ w.status }}</span></td>
+                    <td class="text-end">
+                        <a href="{{ url_for('work.view', work_id=w.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>
+                        <a href="{{ url_for('work.edit', work_id=w.id) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+                        <button class="btn btn-sm btn-outline-danger" onclick="if(confirm('PERMANENT DELETE\n\n{{ w.work_name }}\n\nThis will permanently delete this work assignment and all related records.\nThis action CANNOT be undone.\n\nClick OK to confirm.')){ fetch('{{ url_for('work.delete', work_id=w.id) }}', {method:'POST'}).then(r=>r.json()).then(j=>{if(j.success)location.reload();else alert('Delete failed: '+j.error)}).catch(()=>alert('Network error'))};">
+                            <i class="bi bi-trash3"></i>
+                        </button>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="9" class="text-muted text-center py-4">No work assignments found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if total_pages > 1 %}
+<nav class="mt-3"><ul class="pagination justify-content-center">
+    {% for p in range(1, total_pages + 1) %}
+    <li class="page-item {% if p==page %}active{% endif %}">
+        <a class="page-link" href="{{ url_for('work.work_list', page=p, search=search, status=status, supervisor=supervisor, per_page=per_page) }}">{{ p }}</a>
+    </li>
+    {% endfor %}
+</ul></nav>
+{% endif %}
+
+{% endblock %}
+

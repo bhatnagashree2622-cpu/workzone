@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Report Centre - WORKZONE{% endblock %}
+{% block nav_title %}Report Centre{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-graph-up me-2 text-blue"></i>Report Centre</h2>
+        <p class="text-muted m-0">Generate comprehensive reports across all WORKZONE modules.</p>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-3 col-md-6">
+        <a href="{{ url_for('reports.generate') }}" class="card h-100 text-decoration-none report-card">
+            <div class="card-body text-center">
+                <div class="report-icon bg-info bg-opacity-10 text-info mb-3">
+                    <i class="bi bi-person-lines-fill fs-4"></i>
+                </div>
+                <h5 class="text-navy">Employee Reports</h5>
+                <p class="text-muted small">Attendance, works, salary summary per employee.</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <a href="{{ url_for('reports.attendance_report') }}" class="card h-100 text-decoration-none report-card">
+            <div class="card-body text-center">
+                <div class="report-icon bg-success bg-opacity-10 text-success mb-3">
+                    <i class="bi bi-check2-all fs-4"></i>
+                </div>
+                <h5 class="text-navy">Attendance Reports</h5>
+                <p class="text-muted small">Daily, weekly, monthly attendance summaries.</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <a href="{{ url_for('reports.work_report') }}" class="card h-100 text-decoration-none report-card">
+            <div class="card-body text-center">
+                <div class="report-icon bg-warning bg-opacity-10 text-warning mb-3">
+                    <i class="bi bi-box fs-4"></i>
+                </div>
+                <h5 class="text-navy">Work Reports</h5>
+                <p class="text-muted small">Assignments, progress, completion status.</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <a href="{{ url_for('reports.supervisor_report') }}" class="card h-100 text-decoration-none report-card">
+            <div class="card-body text-center">
+                <div class="report-icon bg-navy bg-opacity-10 text-navy mb-3">
+                    <i class="bi bi-person-badge fs-4"></i>
+                </div>
+                <h5 class="text-navy">Supervisor Reports</h5>
+                <p class="text-muted small">Supervisor activity and assigned teams.</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <a href="{{ url_for('reports.salary_report') }}" class="card h-100 text-decoration-none report-card">
+            <div class="card-body text-center">
+                <div class="report-icon bg-success bg-opacity-10 text-success mb-3">
+                    <i class="bi bi-currency-rupee fs-4"></i>
+                </div>
+                <h5 class="text-navy">Salary Reports</h5>
+                <p class="text-muted small">Earnings, deductions, net pay by period.</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <a href="{{ url_for('reports.report_history') }}" class="card h-100 text-decoration-none report-card">
+            <div class="report-icon bg-secondary bg-opacity-10 text-muted mb-3">
+                <i class="bi bi-clock-history fs-4"></i>
+            </div>
+            <h5 class="text-navy">Report History</h5>
+            <p class="text-muted small">Previously generated reports and exports.</p>
+        </a>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <a href="{{ url_for('reports.report_history') }}" class="card h-100 text-decoration-none report-card bg-light">
+            <div class="report-icon bg-primary bg-opacity-10 text-primary mb-3">
+                <i class="bi bi-file-pdf fs-4"></i>
+            </div>
+            <h5 class="text-navy">Download PDF</h5>
+            <p class="text-muted small">All generated reports</p>
+        </a>
+    </div>
+</div>
+
+<style>
+.report-card:hover { transform: translateY(-4px); box-shadow: var(--wz-shadow-md); border-color: var(--wz-blue); transition: var(--wz-transition); }
+.report-card { border: 1px solid var(--wz-border); border-radius: var(--wz-radius); }
+.report-icon { width: 56px; height: 56px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.5rem; margin: 0 auto; }
+</style>
+
+{% endblock %}

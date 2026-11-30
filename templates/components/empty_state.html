@@ -1,0 +1,7 @@
+{# Empty state component #}
+{# Usage: {% include 'components/empty_state.html' with icon='bi-inbox', title='No data', subtitle='No records found.' %} #}
+<div class="empty-state">
+    <i class="bi {{ icon or 'bi-inbox' }}"></i>
+    <h5 class="text-navy fw-bold mb-2">{{ title or 'No Data Available' }}</h5>
+    <p class="text-muted small mb-0">{{ subtitle or 'No records found. Get started by adding a new item.' }}</p>
+</div>

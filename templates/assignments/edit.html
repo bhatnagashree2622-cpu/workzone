@@ -1,0 +1,306 @@
+{% extends "base.html" %}
+{% block title %}Edit Work Assignment - WORKZONE{% endblock %}
+{% block nav_title %}Edit Work Assignment{% endblock %}
+{% block extra_css %}
+<style>
+.user-chip {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: #e8eaf6; border: 1px solid #cbd5e1; border-radius: 8px;
+    padding: 0.4rem 0.75rem; margin: 0.25rem; font-size: 0.85rem;
+}
+.user-chip img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background:#fff; }
+.user-chip .remove { cursor: pointer; color: #dc2626; font-weight: 700; line-height: 1; }
+.user-chip .remove:hover { color: #b91c1c; }
+#selectedList { min-height: 60px; }
+</style>
+{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-box me-2 text-blue"></i>Edit Work Assignment</h2>
+        <p class="text-muted m-0">Modify work details and employee assignments.</p>
+    </div>
+    <a href="{{ url_for('assignments.assignments_list') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back to History</a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">Work Details</div>
+            <div class="card-body">
+                <form id="assignForm" method="POST" action="{{ url_for('assignments.edit', work_id=work.work_id) }}" novalidate>
+                    <input type="hidden" name="work_id" value="{{ work.work_id }}">
+                    
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Work ID</label>
+                            <input type="text" name="work_id" class="form-control" value="{{ work.work_id }}" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Work Name <span class="text-danger">*</span></label>
+                            <input type="text" name="work_name" class="form-control" value="{{ work.work_name }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Work Category</label>
+                            <select name="work_category" class="form-select">
+                                <option value="Construction" {% if work.work_category == 'Construction' %}selected{% endif %}>Construction</option>
+                                <option value="Maintenance" {% if work.work_category == 'Maintenance' %}selected{% endif %}>Maintenance</option>
+                                <option value="Site Survey" {% if work.work_category == 'Site Survey' %}selected{% endif %}>Site Survey</option>
+                                <option value="Installation" {% if work.work_category == 'Installation' %}selected{% endif %}>Installation</option>
+                                <option value="Inspection" {% if work.work_category == 'Inspection' %}selected{% endif %}>Inspection</option>
+                                <option value="Other" {% if work.work_category == 'Other' %}selected{% endif %}>Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Priority</label>
+                            <select name="priority" class="form-select">
+                                <option value="medium" {% if work.priority == 'medium' %}selected{% endif %}>Medium</option>
+                                <option value="high" {% if work.priority == 'high' %}selected{% endif %}>High</option>
+                                <option value="urgent" {% if work.priority == 'urgent' %}selected{% endif %}>Urgent</option>
+                                <option value="low" {% if work.priority == 'low' %}selected{% endif %}>Low</option>
+                            </select>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label">Description <span class="text-danger">*</span></label>
+                            <textarea name="description" class="form-control" rows="3" required>{{ work.description }}</textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Work Location <span class="text-danger">*</span></label>
+                            <input type="text" name="work_location" class="form-control" value="{{ work.work_location }}" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Complete Address</label>
+                            <input type="text" name="complete_address" class="form-control" value="{{ work.complete_address }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Map Link / Coordinates</label>
+                            <input type="text" name="map_link" class="form-control" value="{{ work.map_link }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Work Date <span class="text-danger">*</span></label>
+                            <input type="date" name="work_date" class="form-control" value="{{ work.work_date }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Start Date</label>
+                            <input type="date" name="start_date" class="form-control" value="{{ work.start_date }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">End Date</label>
+                            <input type="date" name="end_date" class="form-control" value="{{ work.end_date }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Reporting Time</label>
+                            <input type="time" name="reporting_time" class="form-control" value="{{ work.reporting_time }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Expected Completion Time</label>
+                            <input type="time" name="expected_completion_time" class="form-control" value="{{ work.expected_completion_time }}">
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label">Instructions</label>
+                            <textarea name="instructions" class="form-control" rows="2">{{ work.instructions }}</textarea>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label">Remarks</label>
+                            <textarea name="remarks" class="form-control" rows="2">{{ work.remarks }}</textarea>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Employee Selection -->
+                    <div class="card mb-3">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-people me-1"></i>Employee Selection (<span id="selectedCount">0</span> selected)</span>
+                            <button type="button" class="btn btn-sm btn-outline-primary" id="selectAllBtn">Select All Filtered</button>
+                        </div>
+                        <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                            <div class="input-group mb-3">
+                                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                <input type="text" class="form-control" id="empSearch" placeholder="Search employees...">
+                            </div>
+                            <div class="row g-2" id="employeeGrid">
+{% for emp in work_assigned_employees %}
+                                <div class="col-md-6 emp-item" data-id="{{ emp.id }}" data-name="{{ emp.full_name }}" data-designation="{{ emp.designation }}" data-department="{{ emp.department }}">
+                                    <div class="employee-card border">
+                                        <div class="row g-0 align-items-center">
+                                            <div class="col-3 text-center">
+                                                <img src="{{ url_for('static', filename='images/avatar-placeholder.svg') }}" class="rounded-circle" width="48" height="48" style="object-fit:cover; background:#e8eaf6;">
+                                            </div>
+                                            <div class="col-9">
+                                                <div class="fw-semibold text-navy small">{{ emp.full_name }}</div>
+                                                <div class="text-muted small">{{ emp.employee_id }} &bull; {{ emp.designation }}</div>
+                                                <div class="text-muted smaller">{{ emp.department }}</div>
+                                            </div>
+                                            <div class="col-12 mt-2">
+                                                <input type="checkbox" class="emp-check" value="{{ emp.id }}" style="display:none;">
+                                                <label class="form-check-input cursor-pointer position-relative" style="margin-bottom:0;">
+                                                    <i class="bi bi-check-square-fill text-blue fs-5"></i>
+                                                    <span class="visually-hidden">Select {{ emp.full_name }}</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+{% endfor %}
+                                {% else %}
+                                <div class="col-12 text-muted text-center py-3">No active employees found.</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Selected list (hidden until selection made) -->
+                    <div id="selectedSection" class="card mt-3" style="display:none;">
+                        <div class="card-header"><i class="bi bi-check2 me-1"></i>Selected Employees</div>
+                        <div class="card-body" id="selectedList"></div>
+                        <div class="card-footer text-end">
+                            <button type="button" class="btn btn-outline-danger" id="clearSelectedBtn">Clear All</button>
+                        </div>
+                    </div>
+
+                    <div class="document-upload mt-4">
+                        <label class="form-label">Optional Documents</label>
+                        <div class="input-group mb-2">
+                            <input type="file" class="form-control" accept=".pdf,.jpg,.jpeg,.png" multiple>
+                            <div class="input-group-text text-muted small">PDF / JPG / PNG</div>
+                        </div>
+                        <p class="text-muted small">Documents stored privately in Supabase Storage.</p>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <button type="button" class="btn btn-outline-secondary" onclick="location.href='{{ url_for('assignments.assignments_list') }}'">Cancel</button>
+                        <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-send me-1"></i>Update Work</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-info-circle me-1"></i>Assignment Summary</div>
+            <div class="card-body">
+                <p class="text-muted small">1. Modify work details.</p>
+                <p class="text-muted small">2. Search and select employees.</p>
+                <p class="text-muted small">3. Review selected list.</p>
+                <p class="text-muted small">4. Click Update Work.</p>
+                <hr>
+                <p class="text-muted small"><strong>What happens next:</strong></p>
+                <ul class="text-muted small">
+                    <li>Work assignment updated in Supabase</li>
+                    <li>Audit log recorded for the edit</li>
+                    <li>Supervisors notified in realtime</li>
+                    <li>Employees see updated work in Flutter app</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+    {% for emp in work_assigned_employees %}
+    const checkbox = document.querySelector('.emp-check[data-id="{{ emp.id }}"]');
+    if(checkbox) {
+        checkbox.checked = true;
+    }
+    {% endfor %}
+    updateSelection();
+});
+
+function updateSelection(){
+    const selected = document.querySelectorAll('.emp-check:checked');
+    document.getElementById('selectedCount').textContent = selected.length;
+    const selectedListEl = document.getElementById('selectedList');
+    selectedListEl.innerHTML = '';
+    document.querySelectorAll('.emp-check:checked').forEach(checkbox => {
+        const item = checkbox.closest('.emp-item');
+        const name = item ? item.dataset.name : '';
+        const el = document.createElement('div');
+        el.className = 'employee-chip';
+        el.innerHTML = `<img src="{{ url_for('static', filename='images/avatar-placeholder.svg') }}" class="rounded-circle" width="24" height="24">
+            <span>${name}</span>
+            <span class="remove" onclick="removeSelection('${checkbox.dataset.id}', this)>&times;</span>`;
+        selectedListEl.appendChild(el);
+    });
+    const selectedSection = document.getElementById('selectedSection');
+    selectedSection.style.display = selected.length ? 'block' : 'none';
+}
+
+function toggleEmp(id, item){
+    const checkbox = item.querySelector('.emp-check');
+    if(selected.has(id)){
+        selected.delete(id);
+        checkbox.checked = false;
+        item.classList.remove('border-blue');
+    } else {
+        selected.add(id);
+        checkbox.checked = true;
+        item.classList.add('border-blue');
+    }
+    updateSelection();
+    syncHiddenInputs();
+}
+
+function syncHiddenInputs(){
+    const form = document.getElementById('assignForm');
+    form.querySelectorAll('input[name="selected_employees"]').forEach(i=>i.remove());
+    selected.forEach(id => {
+        const i = document.createElement('input');
+        i.type = 'hidden'; i.name = 'selected_employees'; i.value = id;
+        form.appendChild(i);
+    });
+}
+
+function removeSelection(id, el){
+    const item = document.querySelector('.emp-item[data-id="'+id+'"]');
+    if(item){
+        item.querySelector('.emp-check').checked = false;
+        item.classList.remove('border-blue');
+    }
+    selected.delete(id);
+    updateSelection();
+    syncHiddenInputs();
+}
+
+document.getElementById('selectAllBtn').addEventListener('click', function(){
+    const visible = document.querySelectorAll('.emp-item:not([style*="display: none"])');
+    visible.forEach(item => {
+        if(!selected.has(item.dataset.id)){
+            selected.add(item.dataset.id);
+            item.querySelector('.emp-check').checked = true;
+            item.classList.add('border-blue');
+        }
+    });
+    updateSelection();
+    syncHiddenInputs();
+});
+
+document.getElementById('clearSelectedBtn').addEventListener('click', function(){
+    empItems.forEach(item => {
+        item.querySelector('.emp-check').checked = false;
+        item.classList.remove('border-blue');
+    });
+    selected.clear();
+    updateSelection();
+    syncHiddenInputs();
+});
+
+// Search filter
+document.getElementById('empSearch').addEventListener('input', function(){
+    const q = this.value.toLowerCase();
+    empItems.forEach(item => {
+        const text = (item.dataset.name + ' ' + item.dataset.designation + ' ' + item.dataset.department).toLowerCase();
+        item.style.display = text.includes(q) ? '' : 'none';
+    });
+});
+
+// Add border-blue style via JS
+const style = document.createElement('style');
+style.textContent = '.border-blue { border-color: var(--wz-blue) !important; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }';
+document.head.appendChild(style);
+</script>
+{% endblock %}

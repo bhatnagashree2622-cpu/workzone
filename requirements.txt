@@ -1,0 +1,19 @@
+# =============================================================================
+# WORKZONE - Python Dependencies
+# Install with: pip install -r requirements.txt
+# =============================================================================
+
+flask
+flask-cors
+python-dotenv
+supabase
+werkzeug
+jinja2
+itsdangerous
+reportlab
+openpyxl
+pytz
+python-dateutil
+email-validator
+gunicorn
+apscheduler

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Attendance Detail - WORKZONE{% endblock %}
+{% block nav_title %}Attendance Detail{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-check2 me-2 text-blue"></i>Attendance Record</h2>
+        <p class="text-muted m-0">{{ (event.employees and event.employees.full_name) or 'Employee' }} ({{ (event.employees and event.employees.employee_id) or '-' }})</p>
+    </div>
+    <a href="{{ url_for('attendance.attendance_list') }}" class="btn btn-outline-secondary">Back</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">Attendance Details</div>
+            <div class="card-body">
+                <p><strong>Event Type:</strong> {{ event.attendance_type }}</p>
+                <p><strong>Work ID:</strong> {{ (event.work_assignments and event.work_assignments.work_id) or '-' }}</p>
+                <p><strong>Work Name:</strong> {{ (event.work_assignments and event.work_assignments.work_name) or '-' }}</td>
+                <p><strong>Timestamp:</strong> {{ event.timestamp }}</td>
+                <p><strong>Verification Status:</strong> <span class="badge bg-{% if event.verification_status=='verified' %}success{% elif event.verification_status=='exception' %}danger{% else %}warning{% endif %}">{{ event.verification_status }}</span></p>
+                <p><strong>Location:</strong> {{ event.location or '-' }}</p>
+                <p class="text-muted small"><strong>Supervisor:</strong> {{ (event.supervisors and event.supervisors.full_name) or '-' }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">Attendance Photograph</div>
+            <div class="card-body text-center">
+                {% if photo_url %}
+                <img src="{{ photo_url }}" class="img-fluid rounded border" alt="Attendance photo" style="max-height: 400px; object-fit: cover;">
+                {% else %}
+                <div class="bg-light rounded border d-flex align-items-center justify-content-center" style="height: 300px;">
+                    <p class="text-muted">No photograph available</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Adjustment form -->
+<div class="card mt-4">
+    <div class="card-header"><i class="bi bi-pencil-square me-1"></i>Admin Correction</div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('attendance.adjust') }}">
+            <input type="hidden" name="event_id" value="{{ event.id }}">
+            <input type="hidden" name="original_timestamp" value="{{ event.timestamp }}">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Corrected Timestamp</label>
+                    <input type="datetime-local" name="corrected_timestamp" class="form-control" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Reason</label>
+                    <input type="text" name="reason" class="form-control" required>
+                </div>
+                <div class="col-md-4 d-grid align-bottom">
+                    <button type="submit" class="btn btn-primary w-100">Record Correction</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+

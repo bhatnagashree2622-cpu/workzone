@@ -1,0 +1,12 @@
+{# Reusable stat card component #}
+{# Usage: {% set sc = {label: '...', value: ..., icon: 'bi-...', color: 'bg-...', sub: '...', href: url_for(...)} %} {% include 'components/stat_card.html' %} #}
+<div class="col">
+    <div class="stat-card {{ sc.color or '' }}{% if sc.href %} clickable-card{% endif %}{% if sc.href %} onclick="location.href='{{ sc.href }}'"{% endif %} style="{% if sc.href %}cursor:pointer;{% endif %}">
+        <div>
+            <div class="stat-label">{{ sc.label }}</div>
+            <div class="stat-value">{{ sc.value }}</div>
+            {% if sc.sub %}<div class="stat-sub">{{ sc.sub }}</div>{% endif %}
+        </div>
+        <div class="stat-icon"><i class="bi {{ sc.icon }}"></i></div>
+    </div>
+</div>

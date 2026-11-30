@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Supervisor Profile - {{ supervisor.full_name }} - WORKZONE{% endblock %}
+{% block nav_title %}Supervisor Profile{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-person-badge me-2 text-blue"></i>Supervisor Profile</h2>
+        <p class="text-muted m-0">{{ supervisor.full_name }} &bull; {{ supervisor.supervisor_id }}</p>
+    </div>
+    <a href="{{ url_for('supervisors.supervisors_list') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back to List</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="avatar-wrapper mb-3">
+                    <div class="rounded-circle bg-light d-flex align-items-center justify-content-center mx-auto mb-3" style="width:120px;height:120px;font-size:3rem;color:#718096;">{{ supervisor.supervisor_id[0] if supervisor.supervisor_id else 'S' }}</div>
+                </div>
+                <h4 class="fw-bold text-navy mb-1">{{ supervisor.full_name }}</h4>
+                <p class="text-muted small mb-3">{{ supervisor.designation or 'Field Supervisor' }}</p>
+                <span class="badge bg-{% if supervisor.account_status=='active' %}success{% else %}secondary{% endif %} mb-2">{{ supervisor.account_status }}</span>
+                <div class="mt-3">
+                    <a href="mailto:{{ supervisor.email }}" class="text-decoration-none"><i class="bi bi-envelope me-1"></i>{{ supervisor.email }}</a><br>
+                    <a href="tel:{{ supervisor.mobile }}" class="text-decoration-none"><i class="bi bi-telephone me-1"></i>{{ supervisor.mobile }}</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">Supervisor Details</div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Supervisor ID</label>
+                        <p class="form-control-plaintext">{{ supervisor.supervisor_id }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Department</label>
+                        <p class="form-control-plaintext">{{ supervisor.department }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Assigned Locations</label>
+                        <p class="form-control-plaintext">{{ supervisor.assigned_locations or '-' }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Account Status</label>
+                        <p class="form-control-plaintext"><span class="badge bg-{% if supervisor.account_status=='active' %}success{% else %}secondary{% endif %}">{{ supervisor.account_status }}</span></p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Supervisor App Login</label>
+                        <p class="form-control-plaintext">
+                            {% if supervisor.profile_id %}
+                                <span class="badge bg-success">Linked</span>
+                                {% if supervisor.profiles and supervisor.profiles.email %}<br><small>{{ supervisor.profiles.email }}</small>{% endif %}
+                            {% else %}
+                                <span class="badge bg-warning text-dark">No login account</span><br><small class="text-muted">Create it from the supervisors list (key button).</small>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-4">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-people me-1"></i>Assigned Employees ({{ supervisor.employee_count }})</span>
+                <a href="{{ url_for('employees.employees_list') }}" class="btn btn-sm btn-outline-primary">Manage</a>
+            </div>
+            <div class="card-body">
+                <p class="text-muted small">Employees assigned to this supervisor will appear here.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-box me-1"></i>Assigned Works ({{ supervisor.work_count }})</span>
+                <a href="{{ url_for('work.work_list') }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body">
+                <p class="text-muted small">Work assignments supervised by this supervisor.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header"><i class="bi bi-clock-history me-1"></i>Recent Activity</div>
+    <div class="card-body">
+        {% if recent_activity %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Action</th><th>Module</th><th>Time</th></tr></thead>
+                <tbody>
+                {% for a in recent_activity %}
+                    <tr>
+                        <td>{{ a.action }}</td>
+                        <td>{{ a.entity_type or '-' }}</td>
+                        <td class="text-muted small">{{ a.created_at[:16] if a.created_at else '-' }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted text-center py-3">No recent activity.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
+

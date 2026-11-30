@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Work Locations - WORKZONE{% endblock %}
+{% block nav_title %}Work Locations{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-geo-alt me-2 text-blue"></i>Work Locations</h2>
+        <p class="text-muted m-0">All work locations used in assignments.</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Location</th><th>Address</th><th>Map Link</th><th>Works</th><th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for loc in locations %}
+                <tr>
+                    <td>{{ loc.work_location }}</td>
+                    <td>{{ loc.complete_address or '-' }}</td>
+                    <td>
+                        {% if loc.map_link %}
+                        <a href="{{ loc.map_link }}" target="_blank" class="btn btn-sm btn-outline-primary"><i class="bi bi-geo-alt"></i></a>
+                        {% else %}
+                        <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td>1</td>
+                    <td class="text-end"></td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5" class="text-muted text-center py-4">No locations found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

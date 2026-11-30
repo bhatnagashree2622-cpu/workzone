@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ department.name }} - Employees - WORKZONE{% endblock %}
+{% block nav_title %}Department Employees{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-people me-2 text-blue"></i>{{ department.name }}</h2>
+        <p class="text-muted m-0">{{ department.description or 'Department employees' }}</p>
+    </div>
+    <a href="{{ url_for('departments.departments_list') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back to Departments</a>
+    <a href="{{ url_for('employees.add') }}" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i>Add Employee</a>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Photo</th><th>Employee ID</th><th>Name</th><th>Phone</th><th>Designation</th><th>Status</th><th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for e in employees %}
+                <tr>
+                    <td>
+                        {% if e.photo_path %}
+                        <img src="{{ e.photo_path }}" class="emp-avatar" alt="">
+                        {% else %}
+                        <div class="emp-avatar d-flex align-items-center justify-content-center text-muted small">{{ e.employee_id[0] if e.employee_id else '?' }}</div>
+                        {% endif %}
+                    </td>
+                    <td><code class="text-navy">{{ e.employee_id }}</code></td>
+                    <td>{{ e.full_name }}</td>
+                    <td>{{ e.mobile_number }}</td>
+                    <td>{{ e.designation }}</td>
+                    <td><span class="badge bg-{% if e.employment_status=='active' %}success{% else %}secondary{% endif %}">{{ e.employment_status }}</span></td>
+                    <td class="text-end">
+                        <a href="{{ url_for('employees.view', employee_id=e.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="7" class="text-muted text-center py-4">No employees in this department.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
+

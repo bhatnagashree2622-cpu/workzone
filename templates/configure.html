@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Configure WORKZONE{% endblock %}
+{% block nav_title %}Configuration{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-warning text-dark">
+                <h4 class="mb-0"><i class="bi bi-gear me-2"></i>Supabase Configuration Required</h4>
+            </div>
+            <div class="card-body p-4">
+                <p>The WORKZONE admin website needs Supabase credentials to connect to the shared database.</p>
+                <ol class="text-muted small">
+                    <li>Copy <code>.env.example</code> to <code>.env</code>.</li>
+                    <li>Fill in <code>SUPABASE_URL</code>, <code>SUPABASE_ANON_KEY</code> and <code>SUPABASE_SERVICE_ROLE_KEY</code>.</li>
+                    <li>Set <code>APP_SECRET_KEY</code>.</li>
+                    <li>Run the schema in <code>supabase/migrations/001_initial_schema.sql</code> against your Supabase project.</li>
+                    <li>Provision demo accounts via <code>/auth/provision-demo</code> or the Supabase dashboard.</li>
+                    <li>Restart: <code>python app.py</code></li>
+                </ol>
+                <div class="mt-4">
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary">Try Login Anyway</a>
+                    <a href="https://supabase.com" target="_blank" class="btn btn-outline-secondary">Create Supabase Project</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

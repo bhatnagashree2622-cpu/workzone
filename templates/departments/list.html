@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Departments - WORKZONE{% endblock %}
+{% block nav_title %}Departments{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-building me-2 text-blue"></i>Departments</h2>
+        <p class="text-muted m-0">Manage company departments and their employees.</p>
+    </div>
+    <a href="{{ url_for('departments.add') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Add Department</a>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label">Search</label>
+                <input type="text" name="search" class="form-control" placeholder="Department name..." value="{{ search }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-select">
+                    <option value="">All</option>
+                    <option value="active" {% if status=='active' %}selected{% endif %}>Active</option>
+                    <option value="inactive" {% if status=='inactive' %}selected{% endif %}>Inactive</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-grid">
+                <button class="btn btn-primary w-100">Filter</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Department</th><th>Description</th><th>Employees</th><th>Status</th><th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for d in departments %}
+                <tr>
+                    <td><code class="text-navy">{{ d.name }}</code></td>
+                    <td>{{ d.description or '-' }}</td>
+                    <td>{{ d.employee_count }}</td>
+                    <td><span class="badge bg-{% if d.is_active %}success{% else %}secondary{% endif %}">{{ 'Active' if d.is_active else 'Inactive' }}</span></td>
+                    <td class="text-end">
+                        <a href="{{ url_for('departments.employees', dept_id=d.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-people"></i></a>
+                        <a href="{{ url_for('departments.edit', dept_id=d.id) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+                        <button class="btn btn-sm btn-outline-{% if d.is_active %}danger{% else %}success{% endif %}" onclick="toggleStatus('{{ url_for('departments.toggle', dept_id=d.id) }}')">
+                            <i class="bi bi-{% if d.is_active %}x{% else %}check{% endif %}"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" title="Delete"
+                                data-delete-url="{{ url_for('departments.delete', dept_id=d.id) }}"
+                                data-delete-label="Department: {{ d.name }}"
+                                onclick="deleteRow(this.dataset.deleteUrl, this.dataset.deleteLabel)"><i class="bi bi-trash"></i></button>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5" class="text-muted text-center py-4">No departments found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

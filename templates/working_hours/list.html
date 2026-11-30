@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Working Hours - WORKZONE{% endblock %}
+{% block nav_title %}Working Hours{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-stopwatch me-2 text-blue"></i>Working Hours Management</h2>
+        <p class="text-muted m-0">Track and compute employee working durations from attendance sessions.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('working_hours.export_excel') }}" class="btn btn-outline-secondary"><i class="bi bi-file-excel me-1"></i>Excel</a>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Employee</label>
+                <select name="employee" class="form-select">
+                    <option value="">All</option>
+                    {% for e in employees %}
+                    <option value="{{ e.id }}" {% if e.id|string == employee %}selected{% endif %}>{{ e.full_name }} ({{ e.employee_id }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Department</label>
+                <select name="department" class="form-select">
+                    <option value="">All</option>
+                    {% for d in departments %}<option value="{{ d }}" {% if d==department %}selected{% endif %}>{{ d }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Supervisor</label>
+                <select name="supervisor" class="form-select">
+                    <option value="">All</option>
+                    {% for s in supervisors %}<option value="{{ s.id }}" {% if s.id|string == supervisor %}selected{% endif %}>{{ s.full_name }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3 d-grid">
+                <button class="btn btn-primary w-100">Filter</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Total -->
+<div class="row g-2 mb-3">
+    <div class="col-6 col-md-3">
+        <div class="stat-card bg-blue">
+            <div class="stat-label">Total Working Hours (filtered)</div>
+            <div class="stat-value">{{ total_hours }} hrs</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr><th>Employee</th><th>Employee ID</th><th>Date</th><th>Work ID</th><th>Login</th><th>Logout</th><th>Duration</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+            {% for s in sessions %}
+                <tr>
+                    <td>{{ (s.employees and s.employees.full_name) or '-' }}</td>
+                    <td><code>{{ (s.employees and s.employees.employee_id) or '-' }}</code></td>
+                    <td>{{ s.login_time[:10] if s.login_time else '-' }}</td>
+                    <td>{{ s.work_id or '-' }}</td>
+                    <td>{{ s.login_time[11:16] if s.login_time else '-' }}</td>
+                    <td>{{ s.logout_time[11:16] if s.logout_time else '—' }}</td>
+                    <td>
+                        {% if s.duration_hours is not none %}{{ "%.2f"|format(s.duration_hours) }} hrs{% else %}<span class="text-muted">Incomplete</span>{% endif %}
+                    </td>
+                    <td><span class="badge bg-secondary">{{ s.attendance_status or '-' }}</span></td>
+                </tr>
+            {% else %}
+                <tr><td colspan="8" class="text-muted text-center py-4">No sessions found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Detail view -->
+{% if detail %}
+<div class="card mt-4">
+    <div class="card-header">Session Detail - {{ detail.date }}</div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Type</th><th>Timestamp</th><th>Work</th><th>Supervisor</th><th>Verification</th></tr></thead>
+                <tbody>
+                {% for ev in detail.events %}
+                <tr>
+                    <td>{{ ev.attendance_type }}</td>
+                    <td>{{ ev.timestamp[:16] if ev.timestamp else '-' }}</td>
+                    <td>{{ (ev.work_assignments and ev.work_assignments.work_id) or '-' }}</td>
+                    <td>{{ (ev.supervisors and ev.supervisors.full_name) or '-' }}</td>
+                    <td><span class="badge bg-{% if ev.verification_status=='verified' %}success{% else %}warning{% endif %}">{{ ev.verification_status }}</span></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-muted text-center py-3">No events on this date.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

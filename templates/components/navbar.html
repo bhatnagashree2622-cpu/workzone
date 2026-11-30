@@ -1,0 +1,87 @@
+<!-- Top Navigation -->
+<nav class="top-nav fixed-top">
+    <div class="container-fluid px-3 px-lg-4">
+        <div class="d-flex align-items-center">
+            <!-- Sidebar toggle -->
+            <button class="btn btn-outline-secondary btn-sm me-3 sidebar-toggle d-lg-none" id="sidebarToggleMobile">
+                <i class="bi bi-list"></i>
+            </button>
+            <button class="btn btn-outline-secondary btn-sm me-2 sidebar-toggle d-none d-lg-block" id="sidebarToggleDesktop">
+                <i class="bi bi-chevron-left"></i>
+            </button>
+
+            <!-- Brand -->
+            <a href="{{ url_for('dashboard.index') }}" class="navbar-brand d-flex align-items-center me-4">
+                {% if logo_url %}
+                <img src="{{ logo_url }}" alt="Company Logo" width="32" height="32" class="me-2">
+                {% else %}
+                <i class="bi bi-building me-2 text-primary"></i>
+                {% endif %}
+                <span class="fw-bold fs-5 text-navy">{{ company_name }}</span>
+            </a>
+
+            <!-- Breadcrumb / Page title -->
+            <span class="navbar-title fw-semibold text-navy me-auto">{% block nav_title %}Dashboard{% endblock %}</span>
+
+            <!-- Search -->
+            <div class="search-box d-none d-lg-flex me-4">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-light"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" class="form-control form-control-sm" placeholder="Search employees, work, attendance...">
+                </div>
+            </div>
+
+            <!-- Theme Toggle -->
+            <div class="nav-item dropdown me-3">
+                <a class="nav-link position-relative text-decoration-none text-navy" href="#" id="themeDropdown">
+                    <i class="bi bi-moon-stars fs-5"></i>
+                </a>
+                <div class="dropdown-menu dropdown-menu-end p-2">
+                    <div class="dropdown-header fw-bold text-navy">Theme</div>
+                    <button class="dropdown-item d-flex align-items-center gap-2" onclick="setTheme('light')">
+                        <i class="bi bi-sun text-warning"></i> Light
+                    </button>
+                    <button class="dropdown-item d-flex align-items-center gap-2" onclick="setTheme('dark')">
+                        <i class="bi bi-moon text-muted"></i> Dark
+                    </button>
+                </div>
+            </div>
+
+            <!-- Notifications -->
+            <div class="nav-item dropdown me-3">
+                <a class="nav-link position-relative text-decoration-none text-navy" href="#" id="notifDropdown" data-bs-toggle="dropdown">
+                    <i class="bi bi-bell fs-5 text-navy"></i>
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notifBadge">0</span>
+                </a>
+                <div class="dropdown-menu dropdown-menu-end p-2" style="width: 360px;">
+                    <div class="dropdown-header fw-bold text-navy">Notifications <small class="float-end text-muted">All</small></div>
+                    <div id="notifList" class="list-group list-group-flush" style="max-height: 300px; overflow-y: auto;">
+                        <div class="list-group-item text-center text-muted py-2">No notifications</div>
+                    </div>
+                    <a href="{{ url_for('notifications.notifications_list') }}" class="dropdown-item text-center small text-navy fw-semibold">View all notifications</a>
+                </div>
+            </div>
+
+            <!-- Date -->
+            <div class="d-none d-lg-block text-end me-4">
+                <div class="small text-muted" id="topDate">{{ current_date }}</div>
+                <div class="fw-semibold text-navy" id="topTime">{{ current_time }}</div>
+            </div>
+
+            <!-- Admin Profile -->
+            <div class="dropdown d-inline-block">
+                <a class="nav-link d-flex align-items-center text-decoration-none text-navy fw-semibold" href="#" id="profileDropdown" data-bs-toggle="dropdown">
+                    <img src="{{ user_avatar if user_avatar else url_for('static', filename='images/avatar-placeholder.svg') }}" alt="Profile" class="rounded-circle me-2" width="34" height="34" style="object-fit: cover; background:#e8eaf6;">
+                    <span>{{ user_name }}</span>
+                    <i class="bi bi-chevron-down ms-2 fs-6"></i>
+                </a>
+                <div class="dropdown-menu dropdown-menu-end shadow">
+                    <a class="dropdown-item" href="{{ url_for('auth.profile_page') }}"><i class="bi bi-person me-2"></i>Profile</a>
+                    <a class="dropdown-item" href="{{ url_for('settings.company') }}"><i class="bi bi-gear me-2"></i>Settings</a>
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right me-2"></i>Logout</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>

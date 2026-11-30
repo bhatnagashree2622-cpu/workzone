@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}Work Details - WORKZONE{% endblock %}
+{% block nav_title %}Work Details{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-box me-2 text-blue"></i>Work Details</h2>
+        <p class="text-muted m-0">{{ work.work_name }} ({{ work.work_id }})</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('assignments.assignments_list') }}" class="btn btn-outline-secondary">Back</a>
+        <a href="{{ url_for('assignments.edit', work_id=work.id) }}" class="btn btn-outline-primary"><i class="bi bi-pencil me-1"></i>Edit</a>
+    </div>
+</div>
+
+<!-- Work Info Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6 col-lg-4">
+        <div class="stat-card">
+            <div class="stat-label">Work ID</div>
+            <div class="stat-value"><code>{{ work.work_id }}</code></div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <div class="stat-card">
+            <div class="stat-label">Category</div>
+            <div class="stat-value">{{ work.work_category }}</div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <div class="stat-card">
+            <div class="stat-label">Priority</div>
+            <div class="stat-value"><span class="badge bg-secondary">{{ work.priority }}</span></div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="stat-card">
+            <div class="stat-label">Status</div>
+            <div class="stat-value"><span class="badge bg-{% if work.status=='completed' %}success{% elif work.status=='in_progress' %}primary{% elif work.status=='accepted' %}info{% elif work.status=='rejected' or work.status=='cancelled' %}danger{% else %}warning{% endif %}">{{ work.status }}</span></div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="stat-card">
+            <div class="stat-label">Assigned By</div>
+            <div class="stat-value">{{ work.created_by[:8] if work.created_by else '-' }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">Description &amp; Instructions</div>
+            <div class="card-body">
+                <p>{{ work.description }}</p>
+                {% if work.instructions %}
+                <div class="mt-3"><strong>Instructions:</strong> {{ work.instructions }}</div>
+                {% endif %}
+                {% if work.remarks %}
+                <div class="mt-3"><strong>Remarks:</strong> {{ work.remarks }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">Location</div>
+            <div class="card-body">
+                <p><strong>Work Location:</strong> {{ work.work_location }}</p>
+                <p><strong>Address:</strong> {{ work.complete_address }}</p>
+                {% if work.map_link %}
+                <p><a href="{{ work.map_link }}" target="_blank" class="text-navy"><i class="bi bi-geo-alt me-1"></i>Open Map Link</a></p>
+                {% endif %}
+                <p class="text-muted small"><strong>Work Date:</strong> {{ work.work_date[:10] if work.work_date else '-' }} &nbsp;|&nbsp; <strong>Reporting Time:</strong> {{ work.reporting_time }}</p>
+            </div>
+        </div>
+
+        <!-- Status History (chronological activity timeline) -->
+        <div class="card mt-3">
+            <div class="card-header"><i class="bi bi-clock-history me-1"></i>Status History</div>
+            <div class="card-body">
+                {% if hist_error %}
+                <div class="alert alert-warning small mb-0">
+                    <i class="bi bi-exclamation-triangle me-1"></i>
+                    Could not load history: {{ hist_error }}
+                </div>
+                {% elif history %}
+                <ul class="list-group list-group-flush">
+                    {% for h in history %}
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2">
+                        <div>
+                            <div class="fw-semibold text-navy small">
+                                {{ h.previous_status or 'Created' }}
+                                {% if h.previous_status %}<i class="bi bi-arrow-right mx-1"></i>{{ h.new_status }}{% else %}<span class="badge bg-secondary ms-1">{{ h.new_status }}</span>{% endif %}
+                            </div>
+                            {% if h.remarks %}<div class="text-muted" style="font-size:.78rem;">{{ h.remarks }}</div>{% endif %}
+                            <div class="text-muted" style="font-size:.72rem;">by {{ h.actor_name }}</div>
+                        </div>
+                        <span class="text-muted text-nowrap" style="font-size:.72rem;">{{ (h.created_at or '')[:16].replace('T',' ') }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted text-center py-2 mb-0">No status changes recorded yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">Assigned Employees</div>
+            <div class="card-body">
+                {% if assigned %}
+                <ul class="list-group list-group-flush">
+                    {% for a in assigned %}
+                    <li class="list-group-item d-flex align-items-center">
+                        <img src="{{ url_for('static', filename='images/avatar-placeholder.svg') }}" class="rounded-circle me-2" width="36" height="36" style="object-fit:cover; background:#e8eaf6;">
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold text-navy">{{ (a.employees and a.employees.full_name) or '-' }}</div>
+                            <div class="text-muted small">{{ (a.employees and a.employees.employee_id) or '-' }} &bull; {{ (a.employees and a.employees.designation) or '-' }}</div>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted text-center py-3">No employees assigned.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">Documents</div>
+            <div class="card-body">
+                {% if documents %}
+                <ul class="list-group list-group-flush">
+                    {% for d in documents %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span class="text-truncate" style="max-width:160px;">{{ d.file_name }}</span>
+                        <a href="{{ url_for('assignments.download_document', file_path=d.file_path) if d.file_path else '#' }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-download"></i></a>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted text-center py-2">No documents.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">Progress Updates</div>
+            <div class="card-body">
+                {% if updates %}
+                <ul class="list-group list-group-flush">
+                    {% for u in updates %}
+                    <li class="list-group-item d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="fw-semibold text-navy small">{{ (u.supervisors and u.supervisors.full_name) or 'Supervisor' }}</div>
+                            <div class="text-muted small">{{ u.created_at[:16] if u.created_at else '-' }}</div>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted text-center py-2">No progress updates.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+

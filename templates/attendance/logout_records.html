@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Logout Records - WORKZONE{% endblock %}
+{% block nav_title %}Logout Records{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-box-arrow-right me-2 text-blue"></i>Logout Records</h2>
+        <p class="text-muted m-0">All employee logout attendance records with photographs and verification.</p>
+    </div>
+    <a href="{{ url_for('attendance.attendance_list') }}" class="btn btn-outline-secondary">Back to Attendance</a>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Employee</th><th>Employee ID</th><th>Work</th><th>Logout Time</th><th>Supervisor</th><th>Photo</th><th>Verification</th><th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for e in events %}
+                <tr>
+                    <td>{{ (e.employees and e.employees.full_name) or '-' }}</td>
+                    <td><code>{{ (e.employees and e.employees.employee_id) or '-' }}</code></td>
+                    <td>{{ (e.work_assignments and e.work_assignments.work_id) or '-' }}</td>
+                    <td>{{ e.timestamp[:16] if e.timestamp else '-' }}</td>
+                    <td>{{ (e.supervisors and e.supervisors.full_name) or '-' }}</td>
+                    <td>
+                        {% if e.photo_path %}
+                        <a href="#" class="text-navy"><i class="bi bi-image"></i></a>
+                        {% else %}
+                        <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td><span class="badge bg-{% if e.verification_status=='verified' %}success{% else %}warning{% endif %}">{{ e.verification_status }}</span></td>
+                    <td class="text-end">
+                        <a href="{{ url_for('attendance.view', event_id=e.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="8" class="text-muted text-center py-4">No logout records found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
+

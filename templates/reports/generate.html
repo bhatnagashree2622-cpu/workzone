@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Generate Employee Report - WORKZONE{% endblock %}
+{% block nav_title %}Employee Reports{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-graph-up me-2 text-blue"></i>Generate Employee Report</h2>
+        <p class="text-muted m-0">Create comprehensive employee reports with attendance, working hours, performance and salary.</p>
+    </div>
+    <a href="{{ url_for('reports.report_history') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Report History</a>
+</div>
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">Report Parameters</div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('reports.generate') }}">
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label class="form-label">Employee <span class="text-danger">*</span></label>
+                            <select name="employee_id" class="form-select" required>
+                                <option value="">Select employee</option>
+                                {% for e in employees %}<option value="{{ e.id }}">{{ e.full_name }} ({{ e.employee_id }})</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Start Date <span class="text-danger">*</span></label>
+                            <input type="date" name="start_date" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">End Date <span class="text-danger">*</span></label>
+                            <input type="date" name="end_date" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Report Type</label>
+                            <select name="report_type" class="form-select">
+                                <option value="summary">Summary Report</option>
+                                <option value="detailed">Detailed Report</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{{ url_for('reports.report_history') }}" class="btn btn-outline-secondary">Cancel</a>
+                        {% if pdf_url %}<a href="{{ pdf_url }}" class="btn btn-outline-primary" target="_blank"><i class="bi bi-download me-1"></i>Download PDF</a>{% endif %}
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-info-circle me-1"></i>Report Contents</div>
+            <div class="card-body">
+                <ul class="text-muted small">
+                    <li>Employee personal &amp; employment details</li>
+                    <li>Attendance: present, absent, incomplete days</li>
+                    <li>Working hours: total, daily, weekly, monthly averages</li>
+                    <li>Work performance: assigned, completed, pending, completion %</li>
+                    <li>Salary: type, rate, total payable, generated bills</li>
+                    <li>Supervisor remarks</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

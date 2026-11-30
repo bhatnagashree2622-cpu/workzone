@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Company Settings - WORKZONE{% endblock %}
+{% block nav_title %}Company Settings{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-building me-2 text-blue"></i>Company Settings</h2>
+        <p class="text-muted m-0">Configure company branding, currency and timezone.</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">Company Profile</div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('settings.company') }}" enctype="multipart/form-data">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Company Logo</label>
+                            <input type="file" name="logo" class="form-control" accept=".jpg,.jpeg,.png">
+                            {% if logo_url %}<p class="text-muted small mt-1">Current logo: <a href="{{ logo_url }}" target="_blank">view</a></p>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Company Name <span class="text-danger">*</span></label>
+                            <input type="text" name="company_name" class="form-control" value="{{ settings.name or 'WORKZONE Solutions Pvt. Ltd.' }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Tagline</label>
+                            <input type="text" name="tagline" class="form-control" value="{{ settings.tagline or 'Smart Workforce. Better Management.' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Address</label>
+                            <input type="text" name="address" class="form-control" value="{{ settings.address }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">City</label>
+                            <input type="text" name="city" class="form-control" value="{{ settings.city }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">State</label>
+                            <input type="text" name="state" class="form-control" value="{{ settings.state }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">PIN Code</label>
+                            <input type="text" name="pin_code" class="form-control" value="{{ settings.pin_code }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Country</label>
+                            <input type="text" name="country" class="form-control" value="{{ settings.country or 'India' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Phone</label>
+                            <input type="tel" name="phone" class="form-control" value="{{ settings.phone }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email" class="form-control" value="{{ settings.email }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Website</label>
+                            <input type="url" name="website" class="form-control" value="{{ settings.website }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Currency</label>
+                            <select name="currency" class="form-select">
+                                <option value="INR" {% if settings.currency=='INR' %}selected{% endif %}>INR (Indian Rupee)</option>
+                                <option value="USD" {% if settings.currency=='USD' %}selected{% endif %}>USD</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Timezone</label>
+                            <select name="timezone" class="form-select">
+                                <option value="Asia/Kolkata" {% if settings.timezone=='Asia/Kolkata' %}selected{% endif %}>Asia/Kolkata</option>
+                                <option value="UTC" {% if settings.timezone=='UTC' %}selected{% endif %}>UTC</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary mt-3">Save Settings</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">Default Credentials</div>
+            <div class="card-body bg-light p-3 rounded">
+                <p class="text-muted small mb-2"><strong>Admin Website:</strong><br>admin@123.com / admin123</p>
+                <p class="text-muted small mb-2"><strong>Supervisor App:</strong><br>super@123.com / super123</p>
+                <p class="text-muted small">Provision via <code>/auth/provision-demo</code> (development only).</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-header">Change Password</div>
+            <div class="card-body">
+                <p class="text-muted small">Administrators can change their password. The new password will be required on the next login.</p>
+                <form id="changePasswordForm">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Current Password</label>
+                            <input type="password" name="current_password" class="form-control" placeholder="Enter current password" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">New Password</label>
+                            <input type="password" name="new_password" class="form-control" placeholder="Enter new password" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary mt-3 w-100">Change Password</button>
+                    <div id="changePasswordResult" class="mt-2"></div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('changePasswordForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const form = this;
+    const resultDiv = document.getElementById('changePasswordResult');
+    resultDiv.innerHTML = '<div class="spinner-border text-primary" role="status"></div>';
+    
+    fetch('{{ url_for("settings.change_password") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            current_password: form.current_password.value,
+            new_password: form.new_password.value
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            resultDiv.innerHTML = '<div class="alert alert-success">Password changed successfully! You will need to use the new password on your next login.</div>';
+            form.reset();
+        } else {
+            resultDiv.innerHTML = '<div class="alert alert-danger">' + (data.error || 'Unknown error') + '</div>';
+        }
+    })
+    .catch(error => {
+        resultDiv.innerHTML = '<div class="alert alert-danger">Error: ' + error.message + '</div>';
+    });
+});
+</script>
+</div>
+
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Active Works - WORKZONE{% endblock %}
+{% block nav_title %}Active Works{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-play-circle me-2 text-blue"></i>Active Works</h2>
+        <p class="text-muted m-0">All ongoing work assignments (assigned and in-progress).</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Work ID</th><th>Work Name</th><th>Supervisor</th><th>Employees</th><th>Status</th><th>Priority</th><th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for w in works %}
+                <tr>
+                    <td><code class="text-navy">{{ w.work_id }}</code></td>
+                    <td>{{ w.work_name }}</td>
+                    <td>{{ (w.supervisors and w.supervisors.full_name) or '-' }}</td>
+                    <td>-</td>
+                    <td><span class="badge bg-{% if w.status=='in_progress' %}primary{% elif w.status=='accepted' %}info{% else %}warning{% endif %}">{{ w.status }}</span></td>
+                    <td><span class="badge bg-secondary">{{ w.priority }}</span></td>
+                    <td class="text-end">
+                        <a href="{{ url_for('work.view', work_id=w.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="7" class="text-muted text-center py-4">No active works.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}User Management - WORKZONE{% endblock %}
+{% block nav_title %}User Management{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-people me-2 text-blue"></i>User Management</h2>
+        <p class="text-muted m-0">Manage admin users, roles, and permissions.</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Name</th><th>Email</th><th>Role</th><th>Status</th><th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="fw-semibold text-navy">System Administrator</span></td>
+                            <td>admin@123.com</td>
+                            <td><span class="badge bg-primary">Admin</span></td>
+                            <td><span class="badge bg-success">Active</span></td>
+                            <td class="text-end"><a href="{{ url_for('auth.profile_page') }}" class="btn btn-sm btn-outline-primary">Edit</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">Roles &amp; Permissions</div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item">
+                        <strong>Admin</strong><br>
+                        <small class="text-muted">Full access to all modules</small>
+                    </li>
+                    <li class="list-group-item">
+                        <strong>Supervisor</strong><br>
+                        <small class="text-muted">Access to assigned employees and work</small>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

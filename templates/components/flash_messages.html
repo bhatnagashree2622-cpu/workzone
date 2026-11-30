@@ -1,0 +1,12 @@
+{# Flash messages toast component #}
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+{% for category, msg in messages %}
+    showToast("{{ 'success' if category=='success' else 'danger' }}", "{{ msg | replace('"', '\\"') }}");
+{% endfor %}
+});
+</script>
+{% endif %}
+{% endwith %}

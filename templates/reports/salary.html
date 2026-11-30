@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Salary Report - WORKZONE{% endblock %}
+{% block nav_title %}Salary Report{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-currency-rupee me-2 text-blue"></i>Salary Report</h2>
+        <p class="text-muted m-0">Employee salary periods, earnings, deductions, net pay, and payment status.</p>
+    </div>
+    <a href="{{ url_for('reports.report_centre') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back to Centre</a>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Bill No.</th><th>Employee</th><th>Period</th><th>Type</th><th>Amount</th><th>Status</th><th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for b in bills %}
+                <tr>
+                    <td><code>{{ b.bill_number }}</code></td>
+                    <td>{{ (b.employees and b.employees.full_name) or '-' }}</td>
+                    <td>{{ b.start_date }} to {{ b.end_date }}</td>
+                    <td>{{ b.salary_type }}</td>
+                    <td>₹{{ "%.2f"|format(b.final_amount or 0) }}</td>
+                    <td><span class="badge bg-{% if b.payment_status=='paid' %}success{% else %}warning{% endif %}">{{ b.payment_status }}</span></td>
+                    <td class="text-end">
+                        <a href="{{ url_for('salary.view', bill_id=b.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>
+                        {% if b.pdf_path %}<a href="{{ url_for('reports.download_pdf', report_id=b.id) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-download me-1"></i>PDF</a>{% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="7" class="text-muted text-center py-4">No salary bills found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

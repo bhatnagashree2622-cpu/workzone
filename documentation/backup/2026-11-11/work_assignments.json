@@ -1,0 +1,26 @@
+[
+  {
+    "id": "8d824c8e-65b1-4051-9b34-b219d7c7c102",
+    "company_id": null,
+    "work_id": "WKA0UC3Q4G",
+    "work_name": "painting ",
+    "work_category": "Construction",
+    "description": "",
+    "work_location": "yellapura",
+    "complete_address": "yellapura",
+    "map_link": "",
+    "work_date": "2026-11-10",
+    "start_date": "2026-11-11",
+    "end_date": "2026-11-12",
+    "reporting_time": "09:59:00",
+    "expected_completion_time": "15:59:00",
+    "priority": "medium",
+    "instructions": "",
+    "remarks": "",
+    "status": "assigned",
+    "created_by": null,
+    "created_at": "2026-11-10T16:29:37.3053+00:00",
+    "updated_at": "2026-11-11T05:47:13.847483+00:00",
+    "supervisor_id": "77777777-7777-7777-7777-777777777777"
+  }
+]

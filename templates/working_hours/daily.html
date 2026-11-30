@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Daily Working Hours - WORKZONE{% endblock %}
+{% block nav_title %}Daily Working Hours{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-calendar-day me-2 text-blue"></i>Daily Working Hours</h2>
+        <p class="text-muted m-0">Working hours summary for {{ date }}.</p>
+    </div>
+    <form method="GET" class="d-flex align-items-end">
+        <input type="date" name="date" value="{{ date }}" class="form-control form-control-sm me-2">
+        <button class="btn btn-primary btn-sm">View</button>
+    </form>
+</div>
+
+<div class="row g-2 mb-3">
+    <div class="col-6 col-md-3">
+        <div class="stat-card bg-blue">
+            <div class="stat-label>Total Hours ({{ date }})</div>
+            <div class="stat-value">{{ total_hours }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Employee</th><th>Employee ID</th><th>Login</th><th>Logout</th><th>Duration</th><th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for s in sessions %}
+                <tr>
+                    <td>{{ (s.employees and s.employees.full_name) or '-' }}</td>
+                    <td><code>{{ (s.employees and s.employees.employee_id) or '-' }}</code></td>
+                    <td>{{ s.login_time[11:16] if s.login_time else '-' }}</td>
+                    <td>{{ s.logout_time[11:16] if s.logout_time else '—' }}</td>
+                    <td>
+                        {% if s.duration_hours is not none %}{{ "%.2f"|format(s.duration_hours) }} hrs{% else %}<span class="text-muted">Incomplete</span>{% endif %}
+                    </td>
+                    <td><span class="badge bg-secondary">{{ s.attendance_status or '-' }}</span></td>
+                </tr>
+            {% else %}
+                <tr><td colspan="6" class="text-muted text-center py-4">No sessions for this date.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

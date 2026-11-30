@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Work Report - WORKZONE{% endblock %}
+{% block nav_title %}Work Report{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-box me-2 text-blue"></i>Work Report</h2>
+        <p class="text-muted m-0">Work assignments, assigned employees, progress, and completion status.</p>
+    </div>
+    <a href="{{ url_for('reports.report_centre') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back to Centre</a>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Work ID</th><th>Work Name</th><th>Supervisor</th><th>Status</th><th>Priority</th><th>Date</th><th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for w in works %}
+                <tr>
+                    <td><code class="text-navy">{{ w.work_id }}</code></td>
+                    <td>{{ w.work_name }}</td>
+                    <td>{{ (w.supervisors and w.supervisors.full_name) or '-' }}</td>
+                    <td><span class="badge bg-{% if w.status=='completed' %}success{% elif w.status=='in_progress' %}primary{% else %}secondary{% endif %}">{{ w.status }}</span></td>
+                    <td><span class="badge bg-secondary">{{ w.priority }}</span></td>
+                    <td>{{ w.work_date[:10] if w.work_date else '-' }}</td>
+                    <td class="text-end">
+                        <a href="{{ url_for('work.view', work_id=w.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>
+                        {% if w.pdf_path %}<a href="{{ url_for('reports.download_pdf', report_id=w.id) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-download me-1"></i>PDF</a>{% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="7" class="text-muted text-center py-4">No work assignments found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="d-grid gap-2 mt-4">
+    <a href="{{ url_for('assignments.export_excel') }}" class="btn btn-outline-secondary"><i class="bi bi-file-excel me-1"></i>Export Excel</a>
+    <button class="btn btn-outline-primary" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print</button>
+</div>
+
+{% endblock %}

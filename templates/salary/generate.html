@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block title %}Generate Salary Bill - WORKZONE{% endblock %}
+{% block nav_title %}Generate Salary Bill{% endblock %}
+{% block extra_css %}
+<style>
+.breakdown-card { background: #f8fafc; border: 1px solid var(--wz-border); border-radius: 12px; padding: 1.25rem; margin-top: 1rem; }
+.breakdown-row { display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid #e2e8f0; }
+.final-row { font-weight: 700; font-size: 1.1rem; color: var(--wz-navy); border-top: 2px solid var(--wz-blue); padding-top: 0.75rem; margin-top: 0.5rem; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-currency-rupee me-2 text-blue"></i>Generate Salary Bill</h2>
+        <p class="text-muted m-0">Calculate and generate employee salary bills (hourly or daily).</p>
+    </div>
+    <a href="{{ url_for('salary.bill_history') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Bill History</a>
+</div>
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">Salary Calculation</div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('salary.generate') }}" id="salaryForm">
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label">Salary Type <span class="text-danger">*</span></label>
+                            <select name="salary_type" class="form-select" id="salaryType" required>
+                                <option value="hourly">Hourly Salary</option>
+                                <option value="daily">Daily Salary</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Employee <span class="text-danger">*</span></label>
+                            <select name="employee_id" class="form-select" required>
+                                <option value="">Select employee</option>
+                                {% for e in employees %}<option value="{{ e.id }}">{{ e.full_name }} ({{ e.employee_id }})</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Hourly / Daily Rate (₹)</label>
+                            <input type="number" name="rate" class="form-control" step="0.01" id="rateInput">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Start Date</label>
+                            <input type="date" name="start_date" class="form-control" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">End Date</label>
+                            <input type="date" name="end_date" class="form-control" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Total Hours / Days</label>
+                            <input type="number" name="total_hours" class="form-control" step="0.01" id="totalInput" placeholder="0">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Basic Amount (₹)</label>
+                            <input type="number" name="basic_amount" class="form-control" step="0.01" value="0">
+                        </div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Overtime (₹)</label>
+                            <input type="number" name="overtime" class="form-control" step="0.01" value="0">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Allowances (₹)</label>
+                            <input type="number" name="allowances" class="form-control" step="0.01" value="0">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Bonus (₹)</label>
+                            <input type="number" name="bonus" class="form-control" step="0.01" value="0">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Deductions (₹)</label>
+                            <input type="number" name="deductions" class="form-control" step="0.01" value="0">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Advance Payment (₹)</label>
+                            <input type="number" name="advance_payment" class="form-control" step="0.01" value="0">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Previous Balance (₹)</label>
+                            <input type="number" name="previous_balance" class="form-control" step="0.01" value="0">
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Payment Status</label>
+                            <select name="payment_status" class="form-select">
+                                <option value="unpaid">Unpaid</option>
+                                <option value="paid">Paid</option>
+                                <option value="partially_paid">Partially Paid</option>
+                            </select>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label">Remarks</label>
+                            <input type="text" name="remarks" class="form-control">
+                        </div>
+                    </div>
+                    <div class="breakdown-card" id="previewSection" style="display:none;">
+                        <h6 class="fw-semibold text-navy mb-3">Calculation Breakdown</h6>
+                        <div class="breakdown-row"><span>Base Computed</span><span id="dComputed">₹0</span></div>
+                        <div class="breakdown-row"><span>Basic</span><span id="dBasic">₹0</span></div>
+                        <div class="breakdown-row"><span>Overtime</span><span id="dOvertime">₹0</span></div>
+                        <div class="breakdown-row"><span>Allowances</span><span id="dAllowances">₹0</span></div>
+                        <div class="breakdown-row"><span>Bonus</span><span id="dBonus">₹0</span></div>
+                        <div class="breakdown-row"><span>Deductions</span><span id="dDeductions">₹0</span></div>
+                        <div class="breakdown-row"><span>Advance</span><span id="dAdvance">₹0</span></div>
+                        <div class="breakdown-row"><span>Previous Balance</span><span id="dPrevious">₹0</span></div>
+                        <div class="breakdown-row final-row"><span>Final Payable</span><span id="dFinal">₹0</span></div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-4">
+                        <button type="button" class="btn btn-outline-secondary" id="calcPreview">Calculate Preview</button>
+                        <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-save me-1"></i>Generate Bill</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-info-circle me-1"></i>Calculation Guide</div>
+            <div class="card-body">
+                <p class="text-muted small"><strong>Option A - Hourly:</strong><br>Total Salary = Total Approved Hours × Hourly Rate<br><em>Example: 180 hrs × ₹100 = ₹18,000</em></p>
+                <hr>
+                <p class="text-muted small"><strong>Option B - Daily:</strong><br>Total Salary = Eligible Working Days × Daily Rate<br><em>Example: 24 days × ₹800 = ₹19,200</em></p>
+                <hr>
+                <p class="text-muted small"><strong>Final Payable:</strong><br>Base + Basic + Overtime + Allowances + Bonus − Deductions − Advance + Previous Balance</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.getElementById('calcPreview').addEventListener('click', function(){
+    const form = document.getElementById('salaryForm');
+    const data = {
+        salary_type: form.salary_type.value,
+        rate: parseFloat(form.rate.value || 0),
+        hours: parseFloat(form.total_hours.value || 0),
+        days: parseFloat(form.total_hours.value || 0),
+        basic: parseFloat(form.basic_amount.value || 0),
+        overtime: parseFloat(form.overtime.value || 0),
+        allowances: parseFloat(form.allowances.value || 0),
+        bonus: parseFloat(form.bonus.value || 0),
+        deductions: parseFloat(form.deductions.value || 0),
+        advance: parseFloat(form.advance_payment.value || 0),
+        previous: parseFloat(form.previous_balance.value || 0),
+    };
+    fetch('{{ url_for('salary.preview') }}', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+    }).then(r => r.json()).then(d => {
+        const fmt = v => '₹' + Number(v || 0).toLocaleString('en-IN', {minimumFractionDigits:0, maximumFractionDigits:0});
+        document.getElementById('dComputed').textContent = fmt(d.computed);
+        document.getElementById('dBasic').textContent = fmt(d.basic);
+        document.getElementById('dOvertime').textContent = fmt(d.overtime);
+        document.getElementById('dAllowances').textContent = fmt(d.allowances);
+        document.getElementById('dBonus').textContent = fmt(d.bonus);
+        document.getElementById('dDeductions').textContent = fmt(d.deductions);
+        document.getElementById('dAdvance').textContent = fmt(d.advance);
+        document.getElementById('dPrevious').textContent = fmt(d.previous_balance);
+        document.getElementById('dFinal').textContent = fmt(d.final_amount);
+        document.getElementById('previewSection').style.display = 'block';
+    });
+});
+document.getElementById('salaryType').addEventListener('change', function(){
+    const lbl = document.querySelector('label[for="totalInput"]');
+    if(lbl) lbl.textContent = this.value === 'hourly' ? 'Total Hours' : 'Total Days';
+});
+</script>
+{% endblock %}

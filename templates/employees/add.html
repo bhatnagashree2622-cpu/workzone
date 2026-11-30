@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% block title %}Add Employee - WORKZONE{% endblock %}
+{% block nav_title %}Add Employee{% endblock %}
+{% block content %}
+
+{# One single <form> must wrap BOTH columns: the document file inputs live in
+   the right-hand column and were previously outside the <form>, so they were
+   never submitted with the POST (root cause of "No documents uploaded."). #}
+<form method="POST" action="{{ url_for('employees.add') }}" novalidate enctype="multipart/form-data">
+<input type="hidden" name="employee_id" value="{{ gen_employee_id }}">
+
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-person-plus me-2 text-blue"></i>Add New Employee</h2>
+        <p class="text-muted m-0">Register a new employee and upload identity documents.</p>
+    </div>
+    <a href="{{ url_for('employees.employees_list') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back to List</a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">Employee Details</div>
+            <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Employee ID <span class="text-danger">*</span></label>
+                            <input type="text" name="employee_id" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Full Name <span class="text-danger">*</span></label>
+                            <input type="text" name="full_name" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Date of Birth</label>
+                            <input type="date" name="date_of_birth" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Gender</label>
+                            <select name="gender" class="form-select">
+                                <option value="">Optional</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Mobile Number <span class="text-danger">*</span></label>
+                            <input type="tel" name="mobile_number" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Alternate Phone</label>
+                            <input type="tel" name="alternate_phone" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Address <span class="text-danger">*</span></label>
+                            <input type="text" name="address" class="form-control" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">City</label>
+                            <input type="text" name="city" class="form-control">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">State</label>
+                            <input type="text" name="state" class="form-control">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">PIN Code</label>
+                            <input type="text" name="pin_code" class="form-control">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Joining Date <span class="text-danger">*</span></label>
+                            <input type="date" name="joining_date" class="form-control" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Department <span class="text-danger">*</span></label>
+                            <select name="department" class="form-select" required>
+                                <option value="">Select</option>
+                                {% for d in departments %}<option value="{{ d }}">{{ d }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Designation <span class="text-danger">*</span></label>
+                            <input type="text" name="designation" class="form-control" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Employee Type</label>
+                            <select name="employee_type" class="form-select">
+                                <option value="Full-time">Full-time</option>
+                                <option value="Part-time">Part-time</option>
+                                <option value="Contract">Contract</option>
+                                <option value="Intern">Intern</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Assigned Supervisor</label>
+                            <select name="assigned_supervisor" class="form-select">
+                                <option value="">None</option>
+                                {% for s in supervisors %}<option value="{{ s.id }}">{{ s.full_name }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Employment Status</label>
+                            <select name="employment_status" class="form-select">
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Emergency Contact</label>
+                            <input type="text" name="emergency_contact" class="form-control">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Emergency Phone</label>
+                            <input type="tel" name="emergency_phone" class="form-control">
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label">Remarks</label>
+                            <textarea name="remarks" class="form-control" rows="2"></textarea>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-save me-1"></i>Save Employee</button>
+                        <button type="reset" class="btn btn-outline-secondary">Reset</button>
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">Document Upload <span class="badge bg-danger ms-2">Mandatory</span></div>
+            <div class="card-body">
+                <p class="text-muted small mb-3">Upload photograph and identity proofs (PDF, JPG, PNG). All documents are mandatory.</p>
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item">
+                        <small class="text-muted d-block">Employee Photograph <span class="text-danger">*</span></small>
+                        <input type="file" name="doc_photograph" class="form-control form-control-sm mt-1" accept=".pdf,.jpg,.jpeg,.png" required>
+                    </div>
+                    <div class="list-group-item">
+                        <small class="text-muted d-block">Identity Proof <span class="text-danger">*</span></small>
+                        <input type="file" name="doc_identity" class="form-control form-control-sm mt-1" accept=".pdf,.jpg,.jpeg,.png" required>
+                    </div>
+                    <div class="list-group-item">
+                        <small class="text-muted d-block">Address Proof <span class="text-danger">*</span></small>
+                        <input type="file" name="doc_address" class="form-control form-control-sm mt-1" accept=".pdf,.jpg,.jpeg,.png" required>
+                    </div>
+                    <div class="list-group-item">
+                        <small class="text-muted d-block">Joining Documents</small>
+                        <input type="file" name="doc_joining" class="form-control form-control-sm mt-1" accept=".pdf,.jpg,.jpeg,.png">
+                    </div>
+                    <div class="list-group-item">
+                        <small class="text-muted d-block">Other Documents</small>
+                        <input type="file" name="doc_other" class="form-control form-control-sm mt-1" accept=".pdf,.jpg,.jpeg,.png">
+                    </div>
+                </div>
+                <div class="mt-3 text-muted small">Documents are stored in private Supabase Storage with signed URLs.</div>
+                <div class="alert alert-info small mt-2 mb-0">
+                    <i class="bi bi-info-circle me-1"></i>
+                    The <strong>Employee Photograph</strong> is also used as the profile photo on the Employee Profile page.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</form>
+
+<script>
+// Live preview + type/size validation for the document pickers.
+(function () {
+    const MAX_BYTES = 10 * 1024 * 1024; // 10 MB
+    const ALLOWED = ['pdf', 'jpg', 'jpeg', 'png'];
+
+    document.querySelectorAll('input[type="file"][name^="doc_"]').forEach(function (input) {
+        const hint = document.createElement('small');
+        hint.className = 'text-muted d-block mt-1';
+        input.parentNode.appendChild(hint);
+
+        input.addEventListener('change', function () {
+            const file = this.files && this.files[0];
+            if (!file) { hint.textContent = ''; return; }
+
+            const ext = (file.name.split('.').pop() || '').toLowerCase();
+            if (ALLOWED.indexOf(ext) === -1) {
+                hint.className = 'text-danger d-block mt-1';
+                hint.textContent = 'Unsupported type .' + ext + ' (allowed: PDF, JPG, PNG).';
+                this.value = '';
+                return;
+            }
+            if (file.size > MAX_BYTES) {
+                hint.className = 'text-danger d-block mt-1';
+                hint.textContent = 'File is too large (max 10 MB).';
+                this.value = '';
+                return;
+            }
+            hint.className = 'text-success d-block mt-1';
+            hint.textContent = file.name + ' (' + (file.size / 1024).toFixed(0) + ' KB) selected.';
+
+            // Image preview for the photograph slot
+            if (this.name === 'doc_photograph' && file.type.indexOf('image/') === 0) {
+                let prev = document.getElementById('photo-preview');
+                if (!prev) {
+                    prev = document.createElement('img');
+                    prev.id = 'photo-preview';
+                    prev.className = 'rounded-circle mt-2';
+                    prev.style.cssText = 'width:96px;height:96px;object-fit:cover;border:2px solid #e2e8f0;';
+                    this.parentNode.appendChild(prev);
+                }
+                prev.src = URL.createObjectURL(file);
+            }
+        });
+    });
+})();
+</script>
+
+{% endblock %}

@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+{% block title %}Daily Work Reports - WORKZONE{% endblock %}
+{% block nav_title %}Daily Reports{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-clipboard-check me-2 text-blue"></i>Daily Work Reports</h2>
+        <p class="text-muted m-0">Review and approve or reject the daily reports submitted by supervisors.</p>
+    </div>
+    <a href="{{ url_for('work.work_list') }}" class="btn btn-outline-secondary">Back to Work</a>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-2">
+                <label class="form-label">From</label>
+                <input type="date" name="date_from" class="form-control" value="{{ date_from }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">To</label>
+                <input type="date" name="date_to" class="form-control" value="{{ date_to }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Supervisor</label>
+                <select name="supervisor" class="form-select">
+                    <option value="">All</option>
+                    {% for s in supervisors %}
+                    <option value="{{ s.id }}" {% if supervisor|string == s.id|string %}selected{% endif %}>{{ s.full_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Review Status</label>
+                <select name="approval" class="form-select">
+                    <option value="">All</option>
+                    <option value="pending" {% if approval=='pending' %}selected{% endif %}>Pending</option>
+                    <option value="approved" {% if approval=='approved' %}selected{% endif %}>Approved</option>
+                    <option value="rejected" {% if approval=='rejected' %}selected{% endif %}>Rejected</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Search</label>
+                <input type="text" name="search" class="form-control" placeholder="Location, issues, remarks..." value="{{ search }}">
+            </div>
+            <div class="col-md-1 d-grid">
+                <button class="btn btn-primary w-100">Filter</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Work</th>
+                    <th>Supervisor</th>
+                    <th>Progress</th>
+                    <th class="text-center">Present / Absent</th>
+                    <th class="text-center">Photos</th>
+                    <th>Submitted</th>
+                    <th>Review</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for r in reports %}
+                {% set appr = r.approval_status or 'pending' %}
+                <tr>
+                    <td class="text-nowrap">{{ r.report_date[:10] if r.report_date else '-' }}</td>
+                    <td>
+                        {% if r.work_assignments %}
+                        <div class="fw-semibold text-navy">{{ r.work_assignments.work_name }}</div>
+                        <div class="text-muted small">{{ r.work_assignments.work_id }}</div>
+                        {% if r.work_id %}
+                        <a class="small" href="{{ url_for('work.view', work_id=r.work_id) }}">View work &rarr;</a>
+                        {% endif %}
+                        {% else %}
+                        <span class="text-muted">Work deleted</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ (r.supervisors and r.supervisors.full_name) or '-' }}</td>
+                    <td class="text-truncate" style="max-width:180px;" title="{{ r.work_progress or '' }}">{{ r.work_progress or '-' }}</td>
+                    <td class="text-center text-nowrap">{{ r.employees_present or 0 }} / {{ r.employees_absent or 0 }}</td>
+                    <td class="text-center">{{ (r.work_condition_photos or [])|length }}</td>
+                    <td class="text-muted small text-nowrap">{{ r.created_at[:16] if r.created_at else '-' }}</td>
+                    <td>
+                        <span class="badge bg-{% if appr=='approved' %}success{% elif appr=='rejected' %}danger{% else %}warning{% endif %}">
+                            {{ appr|capitalize }}
+                        </span>
+                        {% if r.admin_remarks %}
+                        <div class="text-muted small mt-1" title="{{ r.admin_remarks }}">{{ r.admin_remarks }}</div>
+                        {% endif %}
+                    </td>
+                    <td class="text-end text-nowrap">
+                        {% if appr == 'pending' %}
+                        <button class="btn btn-sm btn-success"
+                                onclick="openReview('{{ url_for('work.review_condition', work_id=r.work_id, condition_id=r.id) if r.work_id else url_for('work.review_condition', condition_id=r.id) }}', 'approved')">
+                            <i class="bi bi-check-lg"></i> Approve
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger"
+                                onclick="openReview('{{ url_for('work.review_condition', work_id=r.work_id, condition_id=r.id) if r.work_id else url_for('work.review_condition', condition_id=r.id) }}', 'rejected')">
+                            <i class="bi bi-x-lg"></i> Reject
+                        </button>
+                        {% else %}
+                        <span class="text-muted small">Reviewed</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="9" class="text-muted text-center py-4">No daily reports found{% if approval or supervisor or date_from or date_to or search %} for the current filters{% endif %}.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if total_pages > 1 %}
+<nav class="mt-3"><ul class="pagination justify-content-center">
+    {% for p in range(1, total_pages + 1) %}
+    <li class="page-item {% if p==page %}active{% endif %}">
+        <a class="page-link" href="{{ url_for('work.daily_reports', page=p, search=search, date_from=date_from, date_to=date_to, supervisor=supervisor, approval=approval, per_page=per_page) }}">{{ p }}</a>
+    </li>
+    {% endfor %}
+</ul></nav>
+{% endif %}
+
+<!-- Review Modal -->
+<div class="modal fade" id="reviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-clipboard-check me-2"></i><span id="reviewTitle">Review Daily Report</span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="reviewHint" class="text-muted small"></p>
+                <label class="form-label" for="reviewRemarks">Remarks</label>
+                <textarea id="reviewRemarks" class="form-control" rows="3" placeholder="Optional for approval, required when rejecting..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="reviewSubmit" onclick="submitReview()">Submit</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+let reviewUrl = '';
+let reviewDecision = '';
+
+function openReview(url, decision){
+    reviewUrl = url;
+    reviewDecision = decision;
+    document.getElementById('reviewTitle').innerText =
+        decision === 'approved' ? 'Approve Daily Report' : 'Reject Daily Report';
+    document.getElementById('reviewHint').innerText =
+        decision === 'approved'
+            ? 'The supervisor will be notified that this report was approved.'
+            : 'A reason is required - it is sent to the supervisor.';
+    document.getElementById('reviewRemarks').value = '';
+    document.getElementById('reviewSubmit').disabled = false;
+    document.getElementById('reviewSubmit').innerText = decision === 'approved' ? 'Approve' : 'Reject';
+    new bootstrap.Modal(document.getElementById('reviewModal')).show();
+}
+
+async function submitReview(){
+    const remarks = document.getElementById('reviewRemarks').value.trim();
+    if(reviewDecision === 'rejected' && !remarks){
+        alert('Please provide a reason for rejecting this report.');
+        return;
+    }
+    const btn = document.getElementById('reviewSubmit');
+    const originalText = btn.innerText;
+    btn.disabled = true;
+    btn.innerText = 'Saving...';
+    try {
+        const res = await fetch(reviewUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ decision: reviewDecision, remarks: remarks })
+        });
+        const json = await res.json();
+        if(json.success){
+            location.reload();
+        } else {
+            alert(json.error || 'Review failed.');
+            btn.disabled = false;
+            btn.innerText = originalText;
+        }
+    } catch(e){
+        alert('Network error');
+        btn.disabled = false;
+        btn.innerText = originalText;
+    }
+}
+</script>
+{% endblock %}

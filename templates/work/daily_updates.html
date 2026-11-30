@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block title %}Daily Work Updates - WORKZONE{% endblock %}
+{% block nav_title %}Daily Work Updates{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-file-earmark-medical me-2 text-blue"></i>Daily Work Updates</h2>
+        <p class="text-muted m-0">Everything supervisors post as they work: progress updates, status changes and submitted daily reports &mdash; newest first.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('work.daily_reports') }}" class="btn btn-outline-secondary">Daily Reports</a>
+        <a href="{{ url_for('work.work_list') }}" class="btn btn-outline-secondary">Back to Work</a>
+    </div>
+</div>
+
+{% if warnings %}
+<div class="alert alert-warning py-2 mb-3">
+    <i class="bi bi-exclamation-triangle me-1"></i><strong>Partially loaded</strong>
+    {% for w in warnings %}<div class="small">{{ w }}</div>{% endfor %}
+</div>
+{% endif %}
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-2">
+                <label class="form-label">From</label>
+                <input type="date" name="date_from" class="form-control" value="{{ date_from }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">To</label>
+                <input type="date" name="date_to" class="form-control" value="{{ date_to }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Supervisor</label>
+                <select name="supervisor" class="form-select">
+                    <option value="">All</option>
+                    {% for s in supervisors %}
+                    <option value="{{ s.id }}" {% if supervisor|string == s.id|string %}selected{% endif %}>{{ s.full_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Type</label>
+                <select name="kind" class="form-select">
+                    <option value="">All</option>
+                    <option value="progress" {% if kind=='progress' %}selected{% endif %}>Progress updates</option>
+                    <option value="status" {% if kind=='status' %}selected{% endif %}>Status changes</option>
+                    <option value="report" {% if kind=='report' %}selected{% endif %}>Daily reports</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Search</label>
+                <input type="text" name="search" class="form-control" placeholder="Update text, work, supervisor..." value="{{ search }}">
+            </div>
+            <div class="col-md-1 d-grid">
+                <button class="btn btn-primary w-100">Filter</button>
+            </div>
+        </form>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <a class="btn btn-sm {% if not kind %}btn-primary{% else %}btn-outline-primary{% endif %}"
+               href="{{ url_for('work.daily_updates', kind='', date_from=date_from, date_to=date_to, supervisor=supervisor, search=search) }}">All ({{ counts.all }})</a>
+            <a class="btn btn-sm {% if kind=='progress' %}btn-primary{% else %}btn-outline-primary{% endif %}"
+               href="{{ url_for('work.daily_updates', kind='progress', date_from=date_from, date_to=date_to, supervisor=supervisor, search=search) }}">Progress ({{ counts.progress }})</a>
+            <a class="btn btn-sm {% if kind=='status' %}btn-primary{% else %}btn-outline-primary{% endif %}"
+               href="{{ url_for('work.daily_updates', kind='status', date_from=date_from, date_to=date_to, supervisor=supervisor, search=search) }}">Status ({{ counts.status }})</a>
+            <a class="btn btn-sm {% if kind=='report' %}btn-primary{% else %}btn-outline-primary{% endif %}"
+               href="{{ url_for('work.daily_updates', kind='report', date_from=date_from, date_to=date_to, supervisor=supervisor, search=search) }}">Reports ({{ counts.report }})</a>
+            {% if date_from or date_to or supervisor or kind or search %}
+            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('work.daily_updates') }}">Clear filters</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>Type</th>
+                    <th>Supervisor</th>
+                    <th>Work</th>
+                    <th>Update</th>
+                    <th>Progress</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for i in items %}
+                <tr>
+                    <td class="text-nowrap text-muted small">{{ i.ts[:16].replace('T', ' ') if i.ts else '-' }}</td>
+                    <td class="text-nowrap">
+                        {% if i.kind == 'progress' %}
+                        <span class="badge bg-primary">Progress</span>
+                        {% elif i.kind == 'status' %}
+                        <span class="badge bg-info">Status</span>
+                        {% else %}
+                        <span class="badge bg-{% if i.approval=='approved' %}success{% elif i.approval=='rejected' %}danger{% else %}warning{% endif %}">Daily Report</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-nowrap">{{ i.supervisor or '-' }}</td>
+                    <td>
+                        {% if i.work_name or i.work_ref %}
+                        <div class="fw-semibold text-navy">{{ i.work_name or '-' }}</div>
+                        {% if i.work_ref %}<div class="text-muted small">{{ i.work_ref }}</div>{% endif %}
+                        {% if i.work_id %}
+                        <a class="small" href="{{ url_for('work.view', work_id=i.work_id) }}">View work &rarr;</a>
+                        {% endif %}
+                        {% else %}
+                        <span class="text-muted">Work deleted</span>
+                        {% endif %}
+                    </td>
+                    <td style="max-width:340px;">
+                        {% if i.kind == 'status' %}
+                        <span class="badge bg-secondary text-uppercase">{{ i.from_status or 'new' }}</span>
+                        <i class="bi bi-arrow-right small text-muted mx-1"></i>
+                        <span class="badge bg-info text-uppercase">{{ i.to_status }}</span>
+                        {% if i.text %}<div class="text-muted small mt-1" title="{{ i.text }}">{{ i.text }}</div>{% endif %}
+                        {% else %}
+                        <span class="text-truncate d-inline-block w-100" title="{{ i.text }}">{{ i.text or '-' }}</span>
+                        {% if i.kind == 'report' and i.location %}
+                        <div class="text-muted small"><i class="bi bi-geo-alt me-1"></i>{{ i.location }}</div>
+                        {% endif %}
+                        {% endif %}
+                    </td>
+                    <td class="text-nowrap">
+                        {% if i.kind == 'progress' and i.progress is not none %}
+                        <div class="d-flex align-items-center gap-2" style="min-width:110px;">
+                            <div class="progress flex-grow-1" style="height:6px;">
+                                <div class="progress-bar" style="width: {{ i.progress }}%;"></div>
+                            </div>
+                            <span class="small">{{ i.progress }}%</span>
+                        </div>
+                        {% elif i.kind == 'report' %}
+                        <span class="small">{{ i.present }} present / {{ i.absent }} absent</span>
+                        {% else %}
+                        <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end text-nowrap">
+                        {% if i.kind == 'progress' and i.row_id %}
+                        <button class="btn btn-sm btn-outline-danger" title="Delete update"
+                                data-delete-url="{{ url_for('work.delete_progress_update', update_id=i.row_id) }}"
+                                data-delete-label="Progress update by {{ i.supervisor or 'supervisor' }}{% if i.work_name %} on {{ i.work_name }}{% endif %}"
+                                onclick="deleteRow(this.dataset.deleteUrl, this.dataset.deleteLabel)"><i class="bi bi-trash"></i></button>
+                        {% else %}
+                        <span class="text-muted small">System record</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="7" class="text-muted text-center py-4">
+                    No updates found{% if date_from or date_to or supervisor or kind or search %} for the current filters{% endif %}.
+                    <div class="small mt-1">Updates appear here as soon as a supervisor posts progress from the app, changes a work status, or submits a daily report.</div>
+                </td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if total_pages > 1 %}
+<nav class="mt-3"><ul class="pagination justify-content-center">
+    {% for p in range(1, total_pages + 1) %}
+    <li class="page-item {% if p==page %}active{% endif %}">
+        <a class="page-link" href="{{ url_for('work.daily_updates', page=p, search=search, date_from=date_from, date_to=date_to, supervisor=supervisor, kind=kind) }}">{{ p }}</a>
+    </li>
+    {% endfor %}
+</ul></nav>
+{% endif %}
+
+{% endblock %}

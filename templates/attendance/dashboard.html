@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Attendance Dashboard - WORKZONE{% endblock %}
+{% block nav_title %}Attendance Dashboard{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-check2 me-2 text-blue"></i>Attendance Dashboard</h2>
+        <p class="text-muted m-0">Monitor login/logout attendance across the workforce.</p>
+    </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 row-cols-lg-5 g-3 mb-4">
+    {% set sc = {'label': 'Active Employees', 'value': stats.active_employees, 'icon': 'bi-people', 'color': 'bg-blue', 'sub': 'Total workforce'} %}
+    {% include 'components/stat_card.html' %}
+    {% set sc = {'label': 'Present Today', 'value': stats.present_today, 'icon': 'bi-person-check', 'color': 'bg-success', 'sub': 'Logged in'} %}
+    {% include 'components/stat_card.html' %}
+    {% set sc = {'label': 'Absent Today', 'value': stats.absent_today, 'icon': 'bi-person-dash', 'color': 'bg-danger', 'sub': 'Not logged in'} %}
+    {% include 'components/stat_card.html' %}
+    {% set sc = {'label': 'Logged Out', 'value': stats.logged_out_today, 'icon': 'bi-box-arrow-right', 'color': 'bg-info', 'sub': 'Completed sessions'} %}
+    {% include 'components/stat_card.html' %}
+    {% set sc = {'label': 'Incomplete', 'value': stats.incomplete_today, 'icon': 'bi-clock', 'color': 'bg-warning', 'sub': 'Login without logout'} %}
+    {% include 'components/stat_card.html' %}
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-graph-up me-1"></i>Daily Attendance Trend (7 Days)</div>
+            <div class="chart-wrap" style="min-height: 300px;">
+                <canvas data-wz-chart="line" data-wz-label="Attendance" data-wz-color="#2878D9"
+                        data-wz-labels='{{ stats.daily_trend.labels | tojson }}'
+                        data-wz-data='{{ stats.daily_trend.data | tojson }}'></canvas>
+                {% if stats.daily_trend.labels | length == 0 %}
+                <div class="canvas-placeholder mt-4">No attendance data yet</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-exclamation-triangle me-1"></i>Exceptions ({{ stats.exceptions }})</div>
+            <div class="card-body">
+                {% if stats.exceptions > 0 %}
+                <a href="{{ url_for('attendance.exceptions') }}" class="btn btn-outline-warning w-100">View Exceptions</a>
+                {% else %}
+                <p class="text-muted text-center">No exception records.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

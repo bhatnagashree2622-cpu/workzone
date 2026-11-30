@@ -1,0 +1,21 @@
+[
+  {
+    "id": "11111111-1111-1111-1111-111111111111",
+    "name": "WORKZONE Solutions Pvt. Ltd.",
+    "tagline": "Smart Workforce. Better Management.",
+    "logo_path": null,
+    "address": "Corporate Office, Workzone Campus",
+    "city": "Hyderabad",
+    "state": "Telangana",
+    "pin_code": "500032",
+    "country": "India",
+    "phone": null,
+    "email": null,
+    "website": null,
+    "currency": "INR",
+    "timezone": "Asia/Kolkata",
+    "is_active": true,
+    "created_at": "2026-11-05T14:03:14.338096+00:00",
+    "updated_at": "2026-11-05T14:03:14.338096+00:00"
+  }
+]

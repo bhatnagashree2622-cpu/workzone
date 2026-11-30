@@ -1,0 +1,366 @@
+{% extends "base.html" %}
+{% block title %}Work Details - {{ work.work_id }} - WORKZONE{% endblock %}
+{% block nav_title %}Work Details{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-box me-2 text-blue"></i>Work Details</h2>
+        <p class="text-muted m-0">{{ work.work_name }} &bull; {{ work.work_id }}</p>
+    </div>
+    <a href="{{ url_for('work.work_list') }}" class="btn btn-outline-secondary">Back to List</a>
+    <a href="{{ url_for('work.edit', work_id=work.id) }}" class="btn btn-outline-primary"><i class="bi bi-pencil me-1"></i>Edit</a>
+    <button class="btn btn-sm btn-outline-danger" data-url="{{ url_for('work.delete', work_id=work.id) }}" data-name="{{ work.work_name }}" onclick="confirmDelete(this.dataset.url, this.dataset.name)"><i class="bi bi-trash3 me-1"></i>Delete Permanently</button>
+</div>
+
+<!-- Work Overview -->
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">Work Overview</div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Work ID</label>
+                        <p class="form-control-plaintext fw-bold">{{ work.work_id }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Work Name</label>
+                        <p class="form-control-plaintext fw-bold">{{ work.work_name }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Category</label>
+                        <p class="form-control-plaintext">{{ work.work_category or '-' }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Priority</label>
+                        <p class="form-control-plaintext"><span class="badge bg-secondary">{{ work.priority }}</span></p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Status</label>
+                        <p class="form-control-plaintext"><span class="badge bg-{% if work.status=='completed' %}success{% elif work.status=='in_progress' %}primary{% elif work.status=='accepted' %}info{% elif work.status=='rejected' %}danger{% elif work.status=='cancelled' %}danger{% else %}secondary{% endif %}">{{ work.status }}</span></p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Work Date</label>
+                        <p class="form-control-plaintext">{{ work.work_date[:10] if work.work_date else '-' }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Supervisor</label>
+                        <p class="form-control-plaintext">{{ (work.supervisors and work.supervisors.full_name) or '-' }}</p>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Description</label>
+                        <p class="form-control-plaintext">{{ work.description }}</p>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Instructions</label>
+                        <p class="form-control-plaintext">{{ work.instructions or '-' }}</p>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Remarks</label>
+                        <p class="form-control-plaintext">{{ work.remarks or '-' }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">Location &amp; Schedule</div>
+            <div class="card-body">
+                <p><strong>Location:</strong> {{ work.work_location }}</p>
+                <p><strong>Address:</strong> {{ work.complete_address or '-' }}</p>
+                {% if work.map_link %}
+                <p><strong>Map:</strong> <a href="{{ work.map_link }}" target="_blank" class="text-navy"><i class="bi bi-geo-alt me-1"></i>Open in Maps</a></p>
+                {% endif %}
+                <p><strong>Reporting Time:</strong> {{ work.reporting_time or '-' }}</p>
+                <p><strong>Expected Completion:</strong> {{ work.expected_completion_time or '-' }}</p>
+                <p><strong>Start Date:</strong> {{ work.start_date[:10] if work.start_date else '-' }}</p>
+                <p><strong>End Date:</strong> {{ work.end_date[:10] if work.end_date else '-' }}</p>
+            </div>
+        </div>
+
+        <!-- Status Change -->
+        <div class="card mt-3">
+            <div class="card-header">Change Status</div>
+            <div class="card-body">
+                <form id="statusForm">
+                    <select name="status" class="form-select mb-3">
+                        <option value="draft" {% if work.status=='draft' %}selected{% endif %}>Draft</option>
+                        <option value="assigned" {% if work.status=='assigned' %}selected{% endif %}>Assigned</option>
+                        <option value="accepted" {% if work.status=='accepted' %}selected{% endif %}>Accepted</option>
+                        <option value="in_progress" {% if work.status=='in_progress' %}selected{% endif %}>In Progress</option>
+                        <option value="completed" {% if work.status=='completed' %}selected{% endif %}>Completed</option>
+                        <option value="on_hold" {% if work.status=='on_hold' %}selected{% endif %}>On Hold</option>
+                        <option value="rejected" {% if work.status=='rejected' %}selected{% endif %}>Rejected</option>
+                        <option value="cancelled" {% if work.status=='cancelled' %}selected{% endif %}>Cancelled</option>
+                    </select>
+                    <textarea name="remarks" class="form-control mb-3" rows="2" placeholder="Remarks (optional) - e.g. reason for rejecting or holding"></textarea>
+                    <button type="submit" class="btn btn-primary w-100">Update Status</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Status History -->
+        <div class="card mt-3">
+            <div class="card-header"><i class="bi bi-clock-history me-1"></i>Status History</div>
+            <div class="card-body">
+                {% if history %}
+                <ul class="list-group list-group-flush">
+                    {% for h in history %}
+                    <li class="list-group-item d-flex justify-content-between align-items-start px-0">
+                        <div>
+                            <div class="small">
+                                <span class="badge bg-{% if h.previous_status=='completed' %}success{% elif h.previous_status=='in_progress' %}primary{% elif h.previous_status=='rejected' or h.previous_status=='cancelled' %}danger{% else %}secondary{% endif %}">{{ h.previous_status or 'Created' }}</span>
+                                <i class="bi bi-arrow-right mx-1 text-muted"></i>
+                                <span class="badge bg-{% if h.new_status=='completed' %}success{% elif h.new_status=='in_progress' %}primary{% elif h.new_status=='accepted' %}info{% elif h.new_status=='rejected' or h.new_status=='cancelled' %}danger{% else %}secondary{% endif %}">{{ h.new_status }}</span>
+                                <span class="text-muted ms-1">by {{ (h.profiles and h.profiles.full_name) or h.updated_by_type or 'system' }}</span>
+                            </div>
+                            {% if h.remarks %}
+                            <div class="text-muted small mt-1"><i class="bi bi-chat-left-text me-1"></i>{{ h.remarks }}</div>
+                            {% endif %}
+                        </div>
+                        <span class="text-muted small text-end text-nowrap ms-2">{{ h.created_at[:16] if h.created_at else '' }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted text-center py-2 mb-0">No status changes recorded yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Assigned Employees -->
+<div class="card mt-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-people me-1"></i>Assigned Employees</span>
+        <span class="badge bg-primary">{{ assigned|length }}</span>
+    </div>
+    <div class="card-body">
+        {% if assigned %}
+        <div class="row g-3">
+            {% for a in assigned %}
+            <div class="col-md-4">
+                <div class="employee-card">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            {% if (a.employees and a.employees.photo_path) %}
+                            <img src="{{ a.employees.photo_path }}" class="rounded-circle" width="48" height="48" style="object-fit:cover;">
+                            {% else %}
+                            <div class="rounded-circle bg-light d-flex align-items-center justify-content-center" style="width:48px;height:48px;font-size:1.5rem;color:#718096;">{{ (a.employees and a.employees.employee_id and a.employees.employee_id[0]) or '?' }}</div>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <div class="fw-semibold text-navy small">{{ (a.employees and a.employees.full_name) or '-' }}</div>
+                            <div class="text-muted small">{{ (a.employees and a.employees.employee_id) or '-' }} &bull; {{ (a.employees and a.employees.designation) or '-' }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted text-center py-3">No employees assigned.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Documents -->
+{% if documents %}
+<div class="card mt-4">
+    <div class="card-header"><i class="bi bi-files me-1"></i>Documents</div>
+    <div class="card-body">
+        <ul class="list-group list-group-flush">
+            {% for d in documents %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span class="text-truncate" style="max-width:200px;">{{ d.file_name }}</span>
+                <a href="{{ url_for('work.download_document', work_id=work.id, file_path=d.file_path) if d.file_path else '#' }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-download"></i></a>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endif %}
+
+<!-- Progress Updates -->
+{% if updates %}
+<div class="card mt-4">
+    <div class="card-header"><i class="bi bi-chat-text me-1"></i>Progress Updates</div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Supervisor</th><th>Update</th><th>Date</th></tr></thead>
+                <tbody>
+                {% for u in updates %}
+                <tr>
+                    <td>{{ (u.supervisors and u.supervisors.full_name) or '-' }}</td>
+                    <td>{{ u.update_text or '-' }}</td>
+                    <td>{{ u.created_at[:16] if u.created_at else '-' }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Daily Conditions -->
+{% if conditions %}
+<div class="card mt-4">
+    <div class="card-header"><i class="bi bi-file-earmark-medical me-1"></i>Daily Work Conditions</div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Date</th><th>Condition</th><th>Progress</th><th>Present</th><th>Absent</th><th>Remarks</th><th>Review</th><th class="text-end">Actions</th></tr></thead>
+                <tbody>
+                {% for c in conditions %}
+                {% set appr = c.approval_status or 'pending' %}
+                <tr>
+                    <td>{{ c.report_date[:10] if c.report_date else '-' }}</td>
+                    <td>{{ c.work_condition or '-' }}</td>
+                    <td>{{ c.work_progress or '-' }}</td>
+                    <td>{{ c.employees_present or 0 }}</td>
+                    <td>{{ c.employees_absent or 0 }}</td>
+                    <td class="text-truncate" style="max-width:150px;" title="{{ c.supervisor_remarks or '' }}">{{ c.supervisor_remarks or '-' }}</td>
+                    <td>
+                        <span class="badge bg-{% if appr=='approved' %}success{% elif appr=='rejected' %}danger{% else %}warning{% endif %}">{{ appr|capitalize }}</span>
+                        {% if c.admin_remarks %}
+                        <div class="text-muted small mt-1" title="{{ c.admin_remarks }}">{{ c.admin_remarks }}</div>
+                        {% endif %}
+                    </td>
+                    <td class="text-end text-nowrap">
+                        {% if appr == 'pending' %}
+                        <button class="btn btn-sm btn-success"
+                                onclick="openReview('{{ url_for('work.review_condition', work_id=work.id, condition_id=c.id) }}', 'approved')">
+                            <i class="bi bi-check-lg"></i> Approve
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger"
+                                onclick="openReview('{{ url_for('work.review_condition', work_id=work.id, condition_id=c.id) }}', 'rejected')">
+                            <i class="bi bi-x-lg"></i> Reject
+                        </button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Report Review Modal -->
+<div class="modal fade" id="reviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-clipboard-check me-2"></i><span id="reviewTitle">Review Daily Report</span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="reviewHint" class="text-muted small"></p>
+                <label class="form-label" for="reviewRemarks">Remarks</label>
+                <textarea id="reviewRemarks" class="form-control" rows="3" placeholder="Optional for approval, required when rejecting..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="reviewSubmit" onclick="submitReview()">Submit</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% block extra_js %}
+<script>
+let reviewUrl = '';
+let reviewDecision = '';
+
+function openReview(url, decision){
+    reviewUrl = url;
+    reviewDecision = decision;
+    document.getElementById('reviewTitle').innerText =
+        decision === 'approved' ? 'Approve Daily Report' : 'Reject Daily Report';
+    document.getElementById('reviewHint').innerText =
+        decision === 'approved'
+            ? 'The supervisor will be notified that this report was approved.'
+            : 'A reason is required - it is sent to the supervisor.';
+    document.getElementById('reviewRemarks').value = '';
+    document.getElementById('reviewSubmit').disabled = false;
+    document.getElementById('reviewSubmit').innerText = decision === 'approved' ? 'Approve' : 'Reject';
+    new bootstrap.Modal(document.getElementById('reviewModal')).show();
+}
+
+async function submitReview(){
+    const remarks = document.getElementById('reviewRemarks').value.trim();
+    if(reviewDecision === 'rejected' && !remarks){
+        alert('Please provide a reason for rejecting this report.');
+        return;
+    }
+    const btn = document.getElementById('reviewSubmit');
+    const originalText = btn.innerText;
+    btn.disabled = true;
+    btn.innerText = 'Saving...';
+    try {
+        const res = await fetch(reviewUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ decision: reviewDecision, remarks: remarks })
+        });
+        const json = await res.json();
+        if(json.success){
+            location.reload();
+        } else {
+            alert(json.error || 'Review failed.');
+            btn.disabled = false;
+            btn.innerText = originalText;
+        }
+    } catch(e){
+        alert('Network error');
+        btn.disabled = false;
+        btn.innerText = originalText;
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+    const form = document.getElementById('statusForm');
+    if(!form) return;
+    form.addEventListener('submit', function(e){
+        e.preventDefault();
+        const status = form.querySelector('select[name="status"]').value;
+        const remarksEl = form.querySelector('textarea[name="remarks"]');
+        const remarks = remarksEl ? remarksEl.value : '';
+        const btn = form.querySelector('button[type="submit"]');
+        const originalText = btn.innerText;
+        btn.innerText = 'Updating...';
+        btn.disabled = true;
+
+        fetch('{{ url_for('work.update_status', work_id=work.id) }}', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'status=' + encodeURIComponent(status) + '&remarks=' + encodeURIComponent(remarks)
+        })
+        .then(r => r.json())
+        .then(data => {
+            btn.innerText = originalText;
+            btn.disabled = false;
+            if(data.success){
+                location.reload();
+            } else {
+                alert('Update failed: ' + (data.error || 'unknown error'));
+            }
+        })
+        .catch(() => {
+            btn.innerText = originalText;
+            btn.disabled = false;
+            alert('Network error');
+        });
+    });
+});
+</script>
+{% endblock %}
+{% endblock %}
+

@@ -1,0 +1,170 @@
+[
+  {
+    "id": "e5e58511-00d9-4529-862c-51af4d108ab1",
+    "user_id": null,
+    "user_type": null,
+    "action": "work_assignment_edited",
+    "entity_type": "work_assignments",
+    "entity_id": "5cf9fd87-21ff-4738-abf8-22403bbb3f7a",
+    "details": {
+      "edited_fields": [
+        "work_name",
+        "work_category",
+        "description",
+        "work_location",
+        "complete_address",
+        "map_link",
+        "work_date",
+        "start_date",
+        "end_date",
+        "reporting_time",
+        "expected_completion_time",
+        "priority",
+        "instructions",
+        "remarks",
+        "updated_at"
+      ]
+    },
+    "created_at": "2026-11-10T14:37:09.971171+00:00"
+  },
+  {
+    "id": "0a7033cd-29d9-468c-987f-6c1d448244d2",
+    "user_id": null,
+    "user_type": null,
+    "action": "work_assignment_edited",
+    "entity_type": "work_assignments",
+    "entity_id": "5cf9fd87-21ff-4738-abf8-22403bbb3f7a",
+    "details": {
+      "edited_fields": [
+        "work_name",
+        "work_category",
+        "description",
+        "work_location",
+        "complete_address",
+        "map_link",
+        "work_date",
+        "start_date",
+        "end_date",
+        "reporting_time",
+        "expected_completion_time",
+        "priority",
+        "instructions",
+        "remarks",
+        "updated_at"
+      ]
+    },
+    "created_at": "2026-11-10T14:39:12.528848+00:00"
+  },
+  {
+    "id": "ef0d1b50-fdf9-410e-bd74-ce38715d5707",
+    "user_id": null,
+    "user_type": null,
+    "action": "work_assignment_edited",
+    "entity_type": "work_assignments",
+    "entity_id": "5cf9fd87-21ff-4738-abf8-22403bbb3f7a",
+    "details": {
+      "edited_fields": [
+        "work_name",
+        "work_category",
+        "description",
+        "work_location",
+        "complete_address",
+        "map_link",
+        "work_date",
+        "start_date",
+        "end_date",
+        "reporting_time",
+        "expected_completion_time",
+        "priority",
+        "instructions",
+        "remarks",
+        "updated_at"
+      ]
+    },
+    "created_at": "2026-11-10T14:39:31.074874+00:00"
+  },
+  {
+    "id": "7575845a-5b58-459c-b916-44e69aeb88d6",
+    "user_id": null,
+    "user_type": null,
+    "action": "work_assignment_edited",
+    "entity_type": "work_assignments",
+    "entity_id": "5cf9fd87-21ff-4738-abf8-22403bbb3f7a",
+    "details": {
+      "edited_fields": [
+        "work_name",
+        "work_category",
+        "description",
+        "work_location",
+        "complete_address",
+        "map_link",
+        "work_date",
+        "start_date",
+        "end_date",
+        "reporting_time",
+        "expected_completion_time",
+        "priority",
+        "instructions",
+        "remarks",
+        "updated_at"
+      ]
+    },
+    "created_at": "2026-11-10T14:39:34.638513+00:00"
+  },
+  {
+    "id": "5602fd3c-d85f-43f8-bc43-d7b3c3858a95",
+    "user_id": null,
+    "user_type": null,
+    "action": "work_assignment_edited",
+    "entity_type": "work_assignments",
+    "entity_id": "5cf9fd87-21ff-4738-abf8-22403bbb3f7a",
+    "details": {
+      "edited_fields": [
+        "work_name",
+        "work_category",
+        "description",
+        "work_location",
+        "complete_address",
+        "map_link",
+        "work_date",
+        "start_date",
+        "end_date",
+        "reporting_time",
+        "expected_completion_time",
+        "priority",
+        "instructions",
+        "remarks",
+        "updated_at"
+      ]
+    },
+    "created_at": "2026-11-10T14:39:36.2559+00:00"
+  },
+  {
+    "id": "037e213d-e778-48d0-8ac6-fb8a0f929a0a",
+    "user_id": null,
+    "user_type": null,
+    "action": "work_assignment_edited",
+    "entity_type": "work_assignments",
+    "entity_id": "5cf9fd87-21ff-4738-abf8-22403bbb3f7a",
+    "details": {
+      "edited_fields": [
+        "work_name",
+        "work_category",
+        "description",
+        "work_location",
+        "complete_address",
+        "map_link",
+        "work_date",
+        "start_date",
+        "end_date",
+        "reporting_time",
+        "expected_completion_time",
+        "priority",
+        "instructions",
+        "remarks",
+        "updated_at"
+      ]
+    },
+    "created_at": "2026-11-10T14:39:36.469344+00:00"
+  }
+]

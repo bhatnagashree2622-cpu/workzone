@@ -1,0 +1,62 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+parts/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+.venv
+venv/
+env/
+ENV/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+!.env.example
+instance/.secret_key
+instance/
+
+# Flutter
+.build/
+.dart_tool/
+*.iml
+android/app/key.properties
+android/key.properties
+ios/*.p8
+ios/.symlinks
+
+# Logs
+*.log.env
+.env.local
+
+.env
+.env.local
+.env.example

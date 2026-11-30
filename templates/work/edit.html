@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Edit Work - {{ work.work_id }} - WORKZONE{% endblock %}
+{% block nav_title %}Edit Work{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-pencil me-2 text-blue"></i>Edit Work</h2>
+        <p class="text-muted m-0">{{ work.work_name }}</p>
+    </div>
+    <a href="{{ url_for('work.view', work_id=work.id) }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back to Details</a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">Update Work Details</div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('work.edit', work_id=work.id) }}" novalidate>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Work ID</label>
+                            <input type="text" name="work_id" class="form-control" value="{{ work.work_id }}" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Work Name <span class="text-danger">*</span></label>
+                            <input type="text" name="work_name" class="form-control" value="{{ work.work_name }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Work Category</label>
+                            <select name="work_category" class="form-select">
+                                <option value="Construction" {% if work.work_category=='Construction' %}selected{% endif %}>Construction</option>
+                                <option value="Maintenance" {% if work.work_category=='Maintenance' %}selected{% endif %}>Maintenance</option>
+                                <option value="Site Survey" {% if work.work_category=='Site Survey' %}selected{% endif %}>Site Survey</option>
+                                <option value="Installation" {% if work.work_category=='Installation' %}selected{% endif %}>Installation</option>
+                                <option value="Inspection" {% if work.work_category=='Inspection' %}selected{% endif %}>Inspection</option>
+                                <option value="Other" {% if work.work_category=='Other' %}selected{% endif %}>Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Priority</label>
+                            <select name="priority" class="form-select">
+                                <option value="medium" {% if work.priority=='medium' %}selected{% endif %}>Medium</option>
+                                <option value="high" {% if work.priority=='high' %}selected{% endif %}>High</option>
+                                <option value="urgent" {% if work.priority=='urgent' %}selected{% endif %}>Urgent</option>
+                                <option value="low" {% if work.priority=='low' %}selected{% endif %}>Low</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Supervisor</label>
+                            <select name="supervisor_id" class="form-select">
+                                <option value="">None</option>
+                                {% for s in supervisors %}<option value="{{ s.id }}" {% if work.supervisor_id==s.id %}selected{% endif %}>{{ s.full_name }} ({{ s.supervisor_id }})</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label">Description <span class="text-danger">*</span></label>
+                            <textarea name="description" class="form-control" rows="3" required>{{ work.description }}</textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Work Location <span class="text-danger">*</span></label>
+                            <input type="text" name="work_location" class="form-control" value="{{ work.work_location }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Complete Address</label>
+                            <input type="text" name="complete_address" class="form-control" value="{{ work.complete_address }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Map Link</label>
+                            <input type="text" name="map_link" class="form-control" value="{{ work.map_link }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Work Date</label>
+                            <input type="date" name="work_date" class="form-control" value="{{ work.work_date[:10] if work.work_date else '' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Start Date</label>
+                            <input type="date" name="start_date" class="form-control" value="{{ work.start_date[:10] if work.start_date else '' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">End Date</label>
+                            <input type="date" name="end_date" class="form-control" value="{{ work.end_date[:10] if work.end_date else '' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Reporting Time</label>
+                            <input type="time" name="reporting_time" class="form-control" value="{{ work.reporting_time }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Expected Completion Time</label>
+                            <input type="time" name="expected_completion_time" class="form-control" value="{{ work.expected_completion_time }}">
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label">Instructions</label>
+                            <textarea name="instructions" class="form-control" rows="2">{{ work.instructions }}</textarea>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label">Remarks</label>
+                            <textarea name="remarks" class="form-control" rows="2">{{ work.remarks }}</textarea>
+                        </div>
+                    </div>
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Update Work</button>
+                        <button type="button" class="btn btn-outline-secondary" onclick="location.href='{{ url_for('work.view', work_id=work.id) }}'">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

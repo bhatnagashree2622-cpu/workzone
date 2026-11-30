@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Attendance Exceptions - WORKZONE{% endblock %}
+{% block nav_title %}Attendance Exceptions{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-exclamation-triangle me-2 text-warning"></i>Attendance Exceptions</h2>
+        <p class="text-muted m-0">Review records requiring authorized review (failed biometric, missing logout, etc.).</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr><th>Employee</th><th>Employee ID</th><th>Work</th><th>Date</th><th>Type</th><th>Issue</th><th class="text-end">Action</th></tr>
+            </thead>
+            <tbody>
+            {% for e in exceptions %}
+                <tr>
+                    <td>{{ (e.employees and e.employees.full_name) or '-' }}</td>
+                    <td><code>{{ (e.employees and e.employees.employee_id) or '-' }}</code></td>
+                    <td>{{ (e.work_assignments and e.work_assignments.work_id) or '-' }}</td>
+                    <td>{{ e.timestamp[:10] if e.timestamp else '-' }}</td>
+                    <td>{{ e.attendance_type }}</td>
+                    <td><span class="badge bg-warning">{{ e.verification_status }}</span></td>
+                    <td class="text-end">
+                        <a href="{{ url_for('attendance.view', event_id=e.id) }}" class="btn btn-sm btn-outline-primary">Review</a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="7" class="text-muted text-center py-4">No exceptions found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

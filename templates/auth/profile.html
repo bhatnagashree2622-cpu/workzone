@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+{% block title %}Admin Profile - WORKZONE{% endblock %}
+{% block nav_title %}Profile Settings{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-person me-2 text-blue"></i>Admin Profile</h2>
+        <p class="text-muted m-0">Manage your account details and preferences.</p>
+    </div>
+    <a href="{{ url_for('dashboard.index') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back to Dashboard</a>
+</div>
+
+<div class="row g-4">
+    <!-- Profile Card -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <div class="avatar-wrapper mb-3">
+                    {% if avatar_url %}
+                    <img src="{{ avatar_url }}" alt="Profile" class="rounded-circle" width="120" height="120" style="object-fit:cover; border:4px solid #ffffff; box-shadow:0 4px 12px rgba(0,0,0,0.15);">
+                    {% else %}
+                    <div class="rounded-circle bg-light d-flex align-items-center justify-content-center mx-auto mb-3" style="width:120px;height:120px;font-size:3rem;color:#718096;">{{ (profile.full_name or profile.email or 'U')[0] }}</div>
+                    {% endif %}
+                </div>
+                <h4 class="fw-bold text-navy mb-1">{{ profile.full_name or profile.email or 'Admin User' }}</h4>
+                <p class="text-muted small mb-3">{{ profile.role | title if profile.role else 'Administrator' }}</p>
+                <div class="d-grid gap-2 mb-3">
+                    <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#changeAvatarModal"><i class="bi bi-image me-1"></i>Change Photo</button>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#changePasswordModal"><i class="bi bi-key me-1"></i>Change Password</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header"><i class="bi bi-shield me-1"></i>Account Security</div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" class="form-control" value="{{ profile.email or user_email }}" readonly>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Account Role</label>
+                    <input type="text" class="form-control" value="{{ (profile.role or 'admin') | title }}" readonly>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Member Since</label>
+                    <input type="text" class="form-control" value="{{ profile.created_at[:10] if profile.created_at else '-' }}" readonly>
+                </div>
+                <div class="text-muted small">Session expires after 8 hours of inactivity.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Details Form -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-pencil me-1"></i>Personal Information</span>
+                <button class="btn btn-sm btn-primary" id="editProfileBtn"><i class="bi bi-pencil me-1"></i>Edit</button>
+            </div>
+            <div class="card-body">
+                <form id="profileForm" method="POST" action="{{ url_for('settings.company') }}" novalidate>
+                    <input type="hidden" name="company_name" value="{{ company_name }}">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Full Name <span class="text-danger">*</span></label>
+                            <input type="text" name="full_name" class="form-control" value="{{ profile.full_name or '' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email Address <span class="text-danger">*</span></label>
+                            <input type="email" name="email" class="form-control" value="{{ profile.email or user_email }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Mobile Phone</label>
+                            <input type="tel" name="mobile" class="form-control" value="{{ profile.mobile or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Designation</label>
+                            <input type="text" name="designation" class="form-control" value="{{ profile.designation or '' }}">
+                        </div>
+                    </div>
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Save Changes</button>
+                        <button type="button" class="btn btn-outline-secondary" id="cancelEditBtn" style="display:none;"><i class="bi bi-x me-1"></i>Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Change Avatar Modal -->
+<div class="modal fade" id="changeAvatarModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Change Profile Photo</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted small">Upload a new profile photo (JPG, PNG, max 2MB).</p>
+                <div class="text-center mb-3">
+                    <img src="{{ avatar_url if avatar_url else url_for('static', filename='images/avatar-placeholder.svg') }}" id="avatarPreview" class="rounded-circle mb-2" width="80" height="80" style="object-fit:cover; border:3px solid #e2e8f0;">
+                    <div class="form-text">Current photo</div>
+                </div>
+                <input type="file" id="avatarFile" class="form-control" accept=".jpg,.jpeg,.png">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="saveAvatarBtn">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Change Password Modal -->
+<div class="modal fade" id="changePasswordModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Change Password</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="changePasswordForm" novalidate>
+                    <div class="mb-3 password-input">
+                        <label class="form-label">Current Password <span class="text-danger">*</span></label>
+                        <input type="password" name="current_password" class="form-control" required minlength="6">
+                    </div>
+                    <div class="mb-3 password-input">
+                        <label class="form-label">New Password <span class="text-danger">*</span></label>
+                        <input type="password" name="new_password" class="form-control" required minlength="6">
+                    </div>
+                    <div class="mb-3 password-input">
+                        <label class="form-label">Confirm New Password <span class="text-danger">*</span></label>
+                        <input type="password" name="confirm_password" class="form-control" required minlength="6">
+                    </div>
+                    <div id="passwordMatchError" class="text-danger small mb-3" style="display:none;">Passwords do not match.</div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="savePasswordBtn">Change Password</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+// Profile edit toggle
+const editBtn = document.getElementById('editProfileBtn');
+const cancelBtn = document.getElementById('cancelEditBtn');
+const form = document.getElementById('profileForm');
+const inputs = form.querySelectorAll('input, select, textarea');
+let editing = false;
+
+editBtn.addEventListener('click', function() {
+    if (!editing) {
+        inputs.forEach(input => input.removeAttribute('readonly'));
+        editing = true;
+        editBtn.style.display = 'none';
+        cancelBtn.style.display = 'inline-block';
+        editBtn.innerHTML = '<i class="bi bi-save me-1"></i>Saving...';
+    } else {
+        form.submit();
+    }
+});
+
+cancelBtn.addEventListener('click', function() {
+    inputs.forEach(input => input.setAttribute('readonly', true));
+    editing = false;
+    editBtn.style.display = 'inline-block';
+    cancelBtn.style.display = 'none';
+    editBtn.innerHTML = '<i class="bi bi-pencil me-1"></i>Edit';
+});
+
+// Avatar preview
+const avatarFile = document.getElementById('avatarFile');
+const avatarPreview = document.getElementById('avatarPreview');
+if (avatarFile && avatarPreview) {
+    avatarFile.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                avatarPreview.src = evt.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+}
+
+// Change password
+const savePasswordBtn = document.getElementById('savePasswordBtn');
+if (savePasswordBtn) {
+    savePasswordBtn.addEventListener('click', function() {
+        const form = document.getElementById('changePasswordForm');
+        const pwd1 = form.elements['new_password'].value;
+        const pwd2 = form.elements['confirm_password'].value;
+        const error = document.getElementById('passwordMatchError');
+        if (pwd1 !== pwd2) {
+            error.style.display = 'block';
+            return;
+        }
+        error.style.display = 'none';
+        // Submit via fetch
+        fetch('/auth/change-password', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                current_password: form.elements['current_password'].value,
+                new_password: pwd1
+            })
+        }).then(r => r.json()).then(data => {
+            if (data.success) {
+                bootstrap.Modal.getInstance(document.getElementById('changePasswordModal')).hide();
+                showToast('success', 'Password changed successfully.');
+                form.reset();
+            } else {
+                error.textContent = data.error || 'Failed to change password.';
+                error.style.display = 'block';
+            }
+        });
+    });
+}
+</script>
+{% endblock %}

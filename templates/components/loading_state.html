@@ -1,0 +1,6 @@
+{# Loading state component #}
+{# Usage: {% include 'components/loading_state.html' with message='Loading...' %} #}
+<div class="text-center py-5">
+    <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;"></div>
+    <p class="text-muted mt-3 small">{{ message or 'Loading...' }}</p>
+</div>

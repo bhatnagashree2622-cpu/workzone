@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Attendance Settings - WORKZONE{% endblock %}
+{% block nav_title %}Attendance Settings{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-check2 me-2 text-blue"></i>Attendance Settings</h2>
+        <p class="text-muted m-0">Configure attendance rules, shifts, and exception handling.</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">Attendance Rules</div>
+            <div class="card-body">
+                <form method="POST" novalidate>
+                    <div class="mb-3">
+                        <label class="form-label">Required Photo Capture</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" checked>
+                            <label class="form-check-label">Require photo for login/logout</label>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Location Verification</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" checked>
+                            <label class="form-check-label">Verify GPS location on attendance</label>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Auto-approve Sessions</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox">
+                            <label class="form-check-label">Auto-approve valid sessions</label>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Save Attendance Rules</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">Shift Rules</div>
+            <div class="card-body">
+                <p class="text-muted small">Configure shift timings, break durations, and overtime rules.</p>
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>Day Shift</span>
+                        <span class="badge bg-primary">09:00 - 18:00</span>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>Night Shift</span>
+                        <span class="badge bg-primary">21:00 - 06:00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">Exception Handling</div>
+            <div class="card-body">
+                <ul class="text-muted small">
+                    <li>Missing login flagged after grace period</li>
+                    <li>Missing logout marked as incomplete</li>
+                    <li>Duplicate events detected automatically</li>
+                    <li>Corrections require audit trail</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

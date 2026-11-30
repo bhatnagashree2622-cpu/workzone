@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Live Attendance - WORKZONE{% endblock %}
+{% block nav_title %}Live Attendance{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-broadcast me-2 text-blue"></i>Live Attendance</h2>
+        <p class="text-muted m-0">Recent attendance events from supervisors (realtime).</p>
+    </div>
+    <button class="btn btn-outline-primary" onclick="location.reload()"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Photo</th><th>Employee</th><th>Work ID</th><th>Supervisor</th><th>Type</th><th>Timestamp</th><th>Verification</th><th>Photo</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for e in events %}
+                <tr>
+                    <td>
+                        {% if (e.employees and e.employees.photo_path) %}
+                        <img src="{{ e.employees.photo_path }}" class="emp-avatar" alt="">
+                        {% else %}
+                        <div class="emp-avatar d-flex align-items-center justify-content-center text-muted small">{{ (e.employees and e.employees.employee_id and e.employees.employee_id[0]) or '?' }}</div>
+                        {% endif %}
+                    </td>
+                    <td>{{ (e.employees and e.employees.full_name) or '-' }}</td>
+                    <td>{{ (e.work_assignments and e.work_assignments.work_id) or '-' }}</td>
+                    <td>{{ (e.supervisors and e.supervisors.full_name) or '-' }}</td>
+                    <td>{{ e.attendance_type }}</td>
+                    <td>{{ e.timestamp[:16] if e.timestamp else '-' }}</td>
+                    <td><span class="badge bg-{% if e.verification_status=='verified' %}success{% elif e.verification_status=='exception' %}danger{% else %}warning{% endif %}">{{ e.verification_status }}</span></td>
+                    <td>
+                        {% if e.photo_path %}
+                        <a href="#" class="text-navy"><i class="bi bi-image"></i></a>
+                        {% else %}
+                        <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="8" class="text-muted text-center py-4">No live attendance events.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Edit Supervisor - WORKZONE{% endblock %}
+{% block nav_title %}Edit Supervisor{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-pencil me-2 text-blue"></i>Edit Supervisor</h2>
+        <p class="text-muted m-0">{{ supervisor.full_name }}</p>
+    </div>
+    <a href="{{ url_for('supervisors.supervisors_list') }}" class="btn btn-outline-secondary">Back</a>
+</div>
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">Update Details</div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('supervisors.edit', supvisor_id=supervisor.id) }}">
+                    <div class="row g-3">
+                        <div class="col-md-6"><label class="form-label">Supervisor ID</label><input type="text" name="supervisor_id" class="form-control" value="{{ supervisor.supervisor_id }}" required></div>
+                        <div class="col-md-6"><label class="form-label">Full Name</label><input type="text" name="full_name" class="form-control" value="{{ supervisor.full_name }}" required></div>
+                        <div class="col-md-6"><label class="form-label">Email</label><input type="email" name="email" class="form-control" value="{{ supervisor.email }}"></div>
+                        <div class="col-md-6"><label class="form-label">Mobile</label><input type="tel" name="mobile" class="form-control" value="{{ supervisor.mobile }}"></div>
+                        <div class="col-md-6"><label class="form-label">Designation</label><input type="text" name="designation" class="form-control" value="{{ supervisor.designation }}"></div>
+                        <div class="col-md-6"><label class="form-label">Department</label><input type="text" name="department" class="form-control" value="{{ supervisor.department }}"></div>
+                        <div class="col-12"><label class="form-label">Assigned Locations</label><textarea name="assigned_locations" class="form-control" rows="2">{{ supervisor.assigned_locations }}</textarea></div>
+                        <div class="col-md-6"><label class="form-label">Account Status</label><select name="account_status" class="form-select"><option value="active" {% if supervisor.account_status=='active' %}selected{% endif %}>Active</option><option value="inactive" {% if supervisor.account_status=='inactive' %}selected{% endif %}>Inactive</option></select></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary mt-3">Update</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+

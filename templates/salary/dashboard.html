@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Salary Dashboard - WORKZONE{% endblock %}
+{% block nav_title %}Salary Dashboard{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-currency-rupee me-2 text-blue"></i>Salary Dashboard</h2>
+        <p class="text-muted m-0">Monthly salary expenses, paid vs pending, and billing overview.</p>
+    </div>
+    <a href="{{ url_for('salary.generate') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Generate Bill</a>
+</div>
+
+<!-- KPI Cards -->
+<div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 row-cols-lg-4 g-3 mb-4">
+    {% set sc = {'label': 'Total Expense', 'value': stats.total_expense|int, 'icon': 'bi-currency-rupee', 'color': 'bg-blue', 'sub': '₹ all bills', 'href': url_for('salary.bill_history')} %}
+    {% include 'components/stat_card.html' %}
+    {% set sc = {'label': 'Paid Amount', 'value': stats.paid_amount|int, 'icon': 'bi-check-circle', 'color': 'bg-success', 'sub': '₹ paid', 'href': url_for('salary.bill_history')} %}
+    {% include 'components/stat_card.html' %}
+    {% set sc = {'label': 'Pending Amount', 'value': stats.pending_amount|int, 'icon': 'bi-clock', 'color': 'bg-warning', 'sub': '₹ unpaid', 'href': url_for('salary.bill_history')} %}
+    {% include 'components/stat_card.html' %}
+    {% set sc = {'label': 'Awaiting Payment', 'value': stats.awaiting_payment, 'icon': 'bi-person', 'color': 'bg-info', 'sub': 'employees unpaid', 'href': url_for('salary.bill_history')} %}
+    {% include 'components/stat_card.html' %}
+</div>
+
+<!-- Recent Bills -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-file-earmark-text me-1"></i>Recent Salary Bills</span>
+        <a href="{{ url_for('salary.bill_history') }}" class="btn btn-sm btn-outline-primary">View all</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Bill No.</th><th>Employee</th><th>Period</th><th>Amount</th><th>Status</th></tr></thead>
+            <tbody>
+            {% for b in recent.bills %}
+                <tr>
+                    <td><code>{{ b.bill_number }}</code></td>
+                    <td>{{ (b.employees and b.employees.full_name) or '-' }}</td>
+                    <td>{{ b.start_date }} to {{ b.end_date }}</td>
+                    <td>₹{{ "%.2f"|format(b.final_amount or 0) }}</td>
+                    <td><span class="badge bg-{% if b.payment_status=='paid' %}success{% else %}warning{% endif %}">{{ b.payment_status }}</span></td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5" class="text-muted text-center py-3">No salary bills.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,47 @@
+[
+  {
+    "id": "22222222-2222-2222-2222-222222222222",
+    "company_id": "11111111-1111-1111-1111-111111111111",
+    "name": "Engineering",
+    "description": "Software and site engineering",
+    "is_active": false,
+    "created_at": "2026-11-05T14:03:14.338096+00:00",
+    "updated_at": "2026-11-10T12:56:52.528486+00:00"
+  },
+  {
+    "id": "44444444-4444-4444-4444-444444444444",
+    "company_id": "11111111-1111-1111-1111-111111111111",
+    "name": "HR",
+    "description": "Human resources",
+    "is_active": false,
+    "created_at": "2026-11-05T14:03:14.338096+00:00",
+    "updated_at": "2026-11-10T12:56:55.470689+00:00"
+  },
+  {
+    "id": "33333333-3333-3333-3333-333333333333",
+    "company_id": "11111111-1111-1111-1111-111111111111",
+    "name": "Operations",
+    "description": "Field operations and logistics",
+    "is_active": false,
+    "created_at": "2026-11-05T14:03:14.338096+00:00",
+    "updated_at": "2026-11-10T12:56:56.341649+00:00"
+  },
+  {
+    "id": "068c3d7b-0d92-4218-a804-2cd381a80f8e",
+    "company_id": null,
+    "name": "painting",
+    "description": "",
+    "is_active": true,
+    "created_at": "2026-11-10T12:57:04.983755+00:00",
+    "updated_at": "2026-11-10T12:57:04.983755+00:00"
+  },
+  {
+    "id": "200c68a0-06ea-4129-8cfb-95bb409c59e4",
+    "company_id": null,
+    "name": "colouring ",
+    "description": "",
+    "is_active": true,
+    "created_at": "2026-11-10T12:57:22.574484+00:00",
+    "updated_at": "2026-11-10T12:57:22.574484+00:00"
+  }
+]

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Monthly Working Hours - WORKZONE{% endblock %}
+{% block nav_title %}Monthly Hours{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-calendar-month me-2 text-blue"></i>Monthly Working Hours</h2>
+        <p class="text-muted m-0">Working hours summary for {{ month }}.</p>
+    </div>
+    <form method="GET" class="d-flex align-items-end">
+        <input type="month" name="month" value="{{ month }}" class="form-control form-control-sm me-2">
+        <button class="btn btn-primary btn-sm">View</button>
+    </form>
+</div>
+
+<div class="row g-2 mb-3">
+    <div class="col-6 col-md-3">
+        <div class="stat-card bg-blue">
+            <div class="stat-label>Total Hours ({{ month }})</div>
+            <div class="stat-value">{{ total_hours }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Employee</th><th>Employee ID</th><th>Department</th><th>Sessions</th><th>Total Hours</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for eid, data in by_employee.items() %}
+                <tr>
+                    <td>{{ data.name }}</td>
+                    <td><code>{{ eid }}</code></td>
+                    <td>-</td>
+                    <td>{{ data.sessions }}</td>
+                    <td>{{ "%.2f"|format(data.hours) }} hrs</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5" class="text-muted text-center py-4">No sessions for this month.</td></tr>
+            {% endfor %}
+            <tr class="table-light fw-bold">
+                <td colspan="3">Total</td>
+                <td>{{ by_employee|length }}</td>
+                <td>{{ "%.2f"|format(total_hours) }} hrs</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}Edit Employee - WORKZONE{% endblock %}
+{% block nav_title %}Edit Employee{% endblock %}
+{% block content %}
+
+<div class="section-header">
+    <div>
+        <h2><i class="bi bi-pencil me-2 text-blue"></i>Edit Employee</h2>
+        <p class="text-muted m-0">{{ employee.full_name }} ({{ employee.employee_id }})</p>
+    </div>
+    <a href="{{ url_for('employees.view', employee_id=employee.id) }}" class="btn btn-outline-secondary">Back to Profile</a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">Update Details</div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('employees.edit', employee_id=employee.id) }}" enctype="multipart/form-data">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Profile Photo</label>
+                            <div class="d-flex align-items-center gap-3">
+                                {% if employee.photo_url %}
+                                <img id="edit-photo-preview" src="{{ employee.photo_url }}" class="rounded-circle" width="72" height="72" style="object-fit:cover;background:#e8eaf6;" onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/avatar-placeholder.svg') }}';">
+                                {% else %}
+                                <div id="edit-photo-preview" class="rounded-circle bg-light d-flex align-items-center justify-content-center" style="width:72px;height:72px;font-size:1.5rem;color:var(--wz-muted);">{{ employee.employee_id[0] if employee.employee_id else '?' }}</div>
+                                {% endif %}
+                                <div>
+                                    <input type="file" name="photo" id="edit-photo-input" class="form-control form-control-sm" accept=".jpg,.jpeg,.png">
+                                    <small class="text-muted">Optional. JPG or PNG, max 5 MB. Replaces the current photo.</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Employee ID</label>
+                            <input type="text" name="employee_id" class="form-control" value="{{ employee.employee_id }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Full Name <span class="text-danger">*</span></label>
+                            <input type="text" name="full_name" class="form-control" value="{{ employee.full_name }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Date of Birth</label>
+                            <input type="date" name="date_of_birth" class="form-control" value="{{ employee.date_of_birth[:10] if employee.date_of_birth else '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Gender</label>
+                            <select name="gender" class="form-select">
+                                <option value="">Optional</option>
+                                <option value="Male" {% if employee.gender=='Male' %}selected{% endif %}>Male</option>
+                                <option value="Female" {% if employee.gender=='Female' %}selected{% endif %}>Female</option>
+                                <option value="Other" {% if employee.gender=='Other' %}selected{% endif %}>Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Mobile Number <span class="text-danger">*</span></label>
+                            <input type="tel" name="mobile_number" class="form-control" value="{{ employee.mobile_number }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Alternate Phone</label>
+                            <input type="tel" name="alternate_phone" class="form-control" value="{{ employee.alternate_phone or '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email" class="form-control" value="{{ employee.email or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Address <span class="text-danger">*</span></label>
+                            <input type="text" name="address" class="form-control" value="{{ employee.address }}" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">City</label>
+                            <input type="text" name="city" class="form-control" value="{{ employee.city }}">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">State</label>
+                            <input type="text" name="state" class="form-control" value="{{ employee.state }}">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">PIN Code</label>
+                            <input type="text" name="pin_code" class="form-control" value="{{ employee.pin_code }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Joining Date <span class="text-danger">*</span></label>
+                            <input type="date" name="joining_date" class="form-control" value="{{ employee.joining_date[:10] if employee.joining_date else '' }}" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Department</label>
+                            <select name="department" class="form-select" required>
+                                {% for d in departments %}
+                                <option value="{{ d }}" {% if d==employee.department %}selected{% endif %}>{{ d }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Designation</label>
+                            <input type="text" name="designation" class="form-control" value="{{ employee.designation }}" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Employee Type</label>
+                            <select name="employee_type" class="form-select">
+                                <option value="Full-time" {% if employee.employee_type=='Full-time' %}selected{% endif %}>Full-time</option>
+                                <option value="Part-time" {% if employee.employee_type=='Part-time' %}selected{% endif %}>Part-time</option>
+                                <option value="Contract" {% if employee.employee_type=='Contract' %}selected{% endif %}>Contract</option>
+                                <option value="Intern" {% if employee.employee_type=='Intern' %}selected{% endif %}>Intern</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Assigned Supervisor</label>
+                            <select name="assigned_supervisor" class="form-select">
+                                <option value="">None</option>
+                                {% for s in supervisors %}<option value="{{ s.id }}" {% if s.id==employee.assigned_supervisor %}selected{% endif %}>{{ s.full_name }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Employment Status</label>
+                            <select name="employment_status" class="form-select">
+                                <option value="active" {% if employee.employment_status=='active' %}selected{% endif %}>Active</option>
+                                <option value="inactive" {% if employee.employment_status=='inactive' %}selected{% endif %}>Inactive</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Emergency Contact</label>
+                            <input type="text" name="emergency_contact" class="form-control" value="{{ employee.emergency_contact or '' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Emergency Phone</label>
+                            <input type="tel" name="emergency_phone" class="form-control" value="{{ employee.emergency_phone or '' }}">
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label">Remarks</label>
+                            <textarea name="remarks" class="form-control" rows="2">{{ employee.remarks or '' }}</textarea>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-save me-1"></i>Update Employee</button>
+                        <a href="{{ url_for('employees.view', employee_id=employee.id) }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('edit-photo-input').addEventListener('change', function () {
+    const file = this.files[0];
+    const box = document.getElementById('edit-photo-preview');
+    if (!file) return;
+    if (!/\.(jpg|jpeg|png)$/i.test(file.name)) {
+        alert('Only JPG or PNG photos are allowed.');
+        this.value = '';
+        return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+        alert('Photo must be 5 MB or smaller.');
+        this.value = '';
+        return;
+    }
+    box.outerHTML = '<img id="edit-photo-preview" src="' + URL.createObjectURL(file) +
+        '" class="rounded-circle" width="72" height="72" style="object-fit:cover;background:#e8eaf6;">';
+});
+</script>
+{% endblock %}
