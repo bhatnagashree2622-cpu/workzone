@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 # WORKZONE
 
 **Manage People. Monitor Work. Grow Together.**
